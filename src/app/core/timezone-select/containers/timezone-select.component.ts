@@ -1,10 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { startWith } from 'rxjs';
 import { TimezoneSelectService } from '../services/timezone-select.service';
 
 
@@ -23,31 +25,35 @@ import { TimezoneSelectService } from '../services/timezone-select.service';
     styleUrl: './timezone-select.component.scss'
 })
 export class TimezoneSelectComponent implements OnInit {
+  private readonly _service = inject(TimezoneSelectService);
+  private readonly _destroyRef = inject(DestroyRef);
+
   public timezone = new FormControl<string>('America/Fortaleza');
-  public timezoneFilter = new FormControl<string>('');
-  public timezoneList: string[] = [];
+  public timezoneList = signal<string[]>([]);
+  public currentLocalTime = signal<Date>(new Date());
 
-  public currentLocalTime = new Date();
+  private readonly _loadingList = toSignal(this._service.loadingList$, { initialValue: false });
+  private readonly _loadingByName = toSignal(this._service.loadingByName$, { initialValue: false });
 
-  get loadingList$() {
-    return this._service.loadingList$;
-  }
-
-  get loadingByName$() {
-    return this._service.loadingByName$;
-  }
-
-  constructor(private readonly _service: TimezoneSelectService) {}
+  public readonly loading = computed(() => this._loadingList() || this._loadingByName());
 
   public ngOnInit(): void {
-    this._service.getTimezoneList().then((res) => (this.timezoneList = res));
+    this._service
+      .getTimezoneList()
+      .then((res) => this.timezoneList.set(res))
+      .catch((err) => console.error(err));
 
-    this.timezone.valueChanges.subscribe((res) => {
-      if (res)
-        this._service.getTimezoneByName(res).then((res) => {
-          this.currentLocalTime = new Date(res.currentLocalTime);
-        });
-    });
+    // `startWith` garante que o horário exibido seja o do fuso padrão, e não o do navegador.
+    this.timezone.valueChanges
+      .pipe(startWith(this.timezone.value), takeUntilDestroyed(this._destroyRef))
+      .subscribe((zone) => {
+        if (!zone) return;
+
+        this._service
+          .getTimezoneByName(zone)
+          .then((res) => this.currentLocalTime.set(new Date(res.currentLocalTime)))
+          .catch((err) => console.error(err));
+      });
   }
 
   public formatedLabel(label: string | null) {
