@@ -1,8 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Router, RouterModule } from '@angular/router';
+import { NavigationEnd, Router, RouterModule } from '@angular/router';
+import { filter, startWith } from 'rxjs';
 import { MENU, routeMFESignal } from '../../shared/configs/menu.config';
 import { IMenu } from '../../shared/interfaces/menu.interface';
 import { TopBarComponent } from '../top-bar/top-bar.component';
@@ -19,27 +21,29 @@ import { TopBarComponent } from '../top-bar/top-bar.component';
     templateUrl: './layout.component.html',
     styleUrl: './layout.component.scss'
 })
-export class LayoutComponent implements AfterViewInit {
-  private readonly _route = inject(Router);
+export class LayoutComponent {
+  private readonly _router = inject(Router);
 
   public navLinks: IMenu[] = MENU;
 
-  public ngAfterViewInit(): void {
-    const parentPath = this._route.getCurrentNavigation()?.initialUrl?.root?.children['primary']?.segments[0].path;
-
-    console.log(parentPath);
-
-    routeMFESignal.set(parentPath ?? '');
+  constructor() {
+    this._router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        startWith(null),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => routeMFESignal.set(this.currentMFERoute()));
   }
 
   public routerAssets(item: string) {
     return `../../../assets/img${item}.png`;
   }
 
-  public getRouteRoot(route: string) {
-    this._route.navigateByUrl(route)
-    console.log(route);
+  /** Primeiro segmento da URL atual (ex.: `/valorant`), usado como prefixo das rotas da topbar. */
+  private currentMFERoute(): string {
+    const [segment] = this._router.url.split(/[?#]/)[0].split('/').filter(Boolean);
 
-    routeMFESignal.set(route);
+    return segment ? `/${segment}` : '';
   }
 }
