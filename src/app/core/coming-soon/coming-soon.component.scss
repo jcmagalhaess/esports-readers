@@ -1,0 +1,24 @@
+.l-coming-soon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  row-gap: 16px;
+  padding: 80px 24px;
+  text-align: center;
+  color: gray;
+  i {
+    font-size: 40px;
+    color: #4C9EEA;
+  }
+  &__title {
+    font-size: 20px;
+    line-height: 1.3;
+    color: #333;
+  }
+  &__text {
+    font-size: 14px;
+    line-height: 1.5;
+    max-width: 420px;
+  }
+}
