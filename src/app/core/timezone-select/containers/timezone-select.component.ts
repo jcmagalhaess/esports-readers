@@ -33,6 +33,13 @@ export class TimezoneSelectComponent implements OnInit {
   public timezoneList = signal<string[]>([]);
   public currentLocalTime = signal<Date>(new Date());
 
+  /**
+   * Verdadeiro quando o horário veio do relógio do dispositivo, e não da API.
+   * O horário continua sendo o do fuso escolhido, mas depende de o relógio
+   * local estar certo — por isso a interface avisa.
+   */
+  public readonly usingDeviceClock = signal<boolean>(false);
+
   private readonly _loadingList = toSignal(this._service.loadingList$, { initialValue: false });
   private readonly _loadingByName = toSignal(this._service.loadingByName$, { initialValue: false });
 
@@ -42,7 +49,8 @@ export class TimezoneSelectComponent implements OnInit {
     this._service
       .getTimezoneList()
       .then((res) => this.timezoneList.set(res))
-      .catch((err) => console.error(err));
+      // Sem isso o select fica sem nenhuma opção e o fuso vira um valor fixo.
+      .catch(() => this.timezoneList.set(this._service.getLocalTimezoneList()));
 
     // `startWith` garante que o horário exibido seja o do fuso padrão, e não o do navegador.
     this.timezone.valueChanges
@@ -52,9 +60,27 @@ export class TimezoneSelectComponent implements OnInit {
 
         this._service
           .getTimezoneByName(zone)
-          .then((res) => this.currentLocalTime.set(new Date(res.currentLocalTime)))
-          .catch((err) => console.error(err));
+          .then((res) => {
+            this.currentLocalTime.set(new Date(res.currentLocalTime));
+            this.usingDeviceClock.set(false);
+          })
+          // Sem isso o horário congela no do navegador, exibido sob o rótulo de
+          // outro fuso — errado sem parecer errado.
+          .catch(() => {
+            this.currentLocalTime.set(this._service.getLocalTimeInZone(zone));
+            this.usingDeviceClock.set(true);
+          });
       });
+  }
+
+  // Método, e não `computed`: `timezone.value` é um FormControl, fora do grafo
+  // de signals, então um computed ficaria preso ao rótulo do primeiro fuso.
+  public tooltip() {
+    const label = this.formatedLabel(this.timezone.value);
+
+    return this.usingDeviceClock()
+      ? `${ label } — horário do dispositivo, a consulta de horário falhou`
+      : label;
   }
 
   public formatedLabel(label: string | null) {

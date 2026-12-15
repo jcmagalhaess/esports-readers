@@ -1,4 +1,4 @@
-<mat-form-field appearance="outline" class="w-100" [matTooltip]="formatedLabel(timezone.value)" matTooltipPosition="below">
+<mat-form-field appearance="outline" class="w-100" [matTooltip]="tooltip()" matTooltipPosition="below">
   <mat-select [formControl]="timezone">
     <mat-select-trigger class="timezone">
       <strong>
@@ -12,6 +12,9 @@
         <span class="timezone__local">
           ({{ formatedLabel(timezone.value) }})
         </span>
+      }
+      @if (usingDeviceClock()) {
+        <span class="timezone__device" aria-label="Horário do dispositivo">*</span>
       }
     </mat-select-trigger>
     @for (zone of timezoneList(); track zone) {
