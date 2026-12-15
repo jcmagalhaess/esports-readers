@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { MENU, MENU_AUX } from '../../shared/configs/menu.config';
 
@@ -6,6 +6,7 @@ import { MENU, MENU_AUX } from '../../shared/configs/menu.config';
     selector: 'app-coming-soon',
     imports: [],
     templateUrl: './coming-soon.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './coming-soon.component.scss'
 })
 export class ComingSoonComponent {

@@ -1,5 +1,5 @@
 
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterModule } from '@angular/router';
 import { MENU_AUX, routeMFESignal } from '../../shared/configs/menu.config';
@@ -14,6 +14,7 @@ import { TimezoneSelectComponent } from '../timezone-select/containers/timezone-
     TimezoneSelectComponent
 ],
     templateUrl: './top-bar.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './top-bar.component.scss'
 })
 export class TopBarComponent {

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -22,6 +22,7 @@ import { TimezoneSelectService } from '../services/timezone-select.service';
     ],
     standalone: true,
     templateUrl: './timezone-select.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './timezone-select.component.scss'
 })
 export class TimezoneSelectComponent implements OnInit {

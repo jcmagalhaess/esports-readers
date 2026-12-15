@@ -1,5 +1,5 @@
 
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -18,6 +18,7 @@ import { TopBarComponent } from '../top-bar/top-bar.component';
     TopBarComponent
 ],
     templateUrl: './layout.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './layout.component.scss'
 })
 export class LayoutComponent {

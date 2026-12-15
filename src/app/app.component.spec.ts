@@ -1,13 +1,13 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, Router } from '@angular/router';
 import { AppComponent } from './app.component';
 import { routeMFESignal } from './shared/configs/menu.config';
 
-@Component({ selector: 'app-stub-page', template: '' })
+@Component({ selector: 'app-stub-page', changeDetection: ChangeDetectionStrategy.Eager, template: '' })
 class StubPageComponent {}
 
 describe('AppComponent', () => {
@@ -19,7 +19,7 @@ describe('AppComponent', () => {
           { path: 'valorant/schedule', component: StubPageComponent },
           { path: 'rainbow-six', component: StubPageComponent },
         ]),
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideHttpClientTesting(),
         provideNoopAnimations(),
       ],
