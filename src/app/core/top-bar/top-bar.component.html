@@ -8,16 +8,17 @@
   </div>
   <div class="col-md-8">
     <nav class="l-topbar__nav">
-      <a
-        *ngFor="let link of navLinks"
-        [routerLink]="routeMFESignal + link.route"
-        routerLinkActive="activate"
-        class="l-topbar__nav-item">
-        {{ link.label }}
-      </a>
+      @for (link of navLinks; track link) {
+        <a
+          [routerLink]="routeMFESignal + link.route"
+          routerLinkActive="activate"
+          class="l-topbar__nav-item">
+          {{ link.label }}
+        </a>
+      }
     </nav>
   </div>
   <div class="col-md-2">
-    <!-- <app-timezone-select></app-timezone-select> -->
+    <app-timezone-select></app-timezone-select>
   </div>
 </div>

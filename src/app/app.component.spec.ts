@@ -1,10 +1,28 @@
+import { provideHttpClient, withXhr } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { provideRouter, Router } from '@angular/router';
 import { AppComponent } from './app.component';
+import { routeMFESignal } from './shared/configs/menu.config';
+
+@Component({ selector: 'app-stub-page', changeDetection: ChangeDetectionStrategy.Eager, template: '' })
+class StubPageComponent {}
 
 describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AppComponent],
+      providers: [
+        provideRouter([
+          { path: 'valorant/schedule', component: StubPageComponent },
+          { path: 'rainbow-six', component: StubPageComponent },
+        ]),
+        provideHttpClient(withXhr()),
+        provideHttpClientTesting(),
+        provideNoopAnimations(),
+      ],
     }).compileComponents();
   });
 
@@ -20,10 +38,26 @@ describe('AppComponent', () => {
     expect(app.title).toEqual('esports-readers');
   });
 
-  it('should render title', () => {
+  it('expõe o micro frontend ativo como prefixo das rotas da topbar', async () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, esports-readers');
+
+    await TestBed.inject(Router).navigateByUrl('/valorant/schedule');
+    fixture.detectChanges();
+
+    expect(routeMFESignal()).toBe('/valorant');
+  });
+
+  it('atualiza o prefixo ao trocar de micro frontend', async () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/valorant/schedule');
+    fixture.detectChanges();
+    await router.navigateByUrl('/rainbow-six');
+    fixture.detectChanges();
+
+    expect(routeMFESignal()).toBe('/rainbow-six');
   });
 });
