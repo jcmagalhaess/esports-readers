@@ -1,0 +1,13 @@
+<div class="leagues">
+  <div class="leagues__label">Leagues</div>
+  <div class="leagues__content">
+    @for (league of leagues; track league.name) {
+      <div class="leagues__item">
+        <div class="leagues__logo">
+          <img [src]="'assets/img/' + league.logo + '.png'" [alt]="league.name">
+        </div>
+        <div class="leagues__name">{{ league.name }}</div>
+      </div>
+    }
+  </div>
+</div>

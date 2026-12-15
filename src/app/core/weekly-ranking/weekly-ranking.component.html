@@ -1,0 +1,18 @@
+<div class="weekly-ranking">
+  <div class="weekly-ranking__label">Weekly Ranking</div>
+  <div class="weekly-ranking__content">
+    @for (player of players; track $index) {
+      <div class="weekly-ranking__item">
+        <div class="weekly-ranking__rank">{{ player.rank }}</div>
+        <div class="weekly-ranking__avatar">
+          <img [src]="'assets/img/' + player.avatar + '.png'" [alt]="player.name">
+        </div>
+        <div class="flex-grow-1"></div>
+        <div class="weekly-ranking__info">
+          <div class="weekly-ranking__name">{{ player.name }}</div>
+          <div class="weekly-ranking__team">{{ player.team }}</div>
+        </div>
+      </div>
+    }
+  </div>
+</div>
