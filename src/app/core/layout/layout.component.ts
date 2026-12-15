@@ -7,6 +7,7 @@ import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { filter, startWith } from 'rxjs';
 import { MENU, routeMFESignal } from '../../shared/configs/menu.config';
 import { IMenu } from '../../shared/interfaces/menu.interface';
+import { SidebarComponent } from '../sidebar/sidebar.component';
 import { TopBarComponent } from '../top-bar/top-bar.component';
 
 @Component({
@@ -15,7 +16,8 @@ import { TopBarComponent } from '../top-bar/top-bar.component';
     RouterModule,
     MatTabsModule,
     MatTooltipModule,
-    TopBarComponent
+    TopBarComponent,
+    SidebarComponent
 ],
     templateUrl: './layout.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
