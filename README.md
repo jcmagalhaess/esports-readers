@@ -1,59 +1,76 @@
-# BoilerplateMfeAngular
+# E-Sports Readers — shell
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.3.
+Host de uma federação de micro frontends construída com
+[Native Federation](https://github.com/angular-architects/module-federation-plugin).
+Este repositório é só a casca: barra superior, menu lateral, seletor de fuso e
+roteamento. Cada jogo vem de um repositório próprio, carregado em runtime.
 
-## Development server
+Micro frontends publicados hoje:
 
-To start a local development server, run:
+| Remote | Repositório | Porta em dev |
+| --- | --- | --- |
+| `esr-valorant` | [esr-valorant](https://github.com/jcmagalhaess/esr-valorant) | 4300 |
 
-```bash
-ng serve
-```
+Jogos e seções sem micro frontend publicado caem num placeholder em vez de
+virarem clique morto.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Requisitos
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+Node **24.x** — a versão exata está no `.nvmrc`, e o `engines` do
+`package.json` é o que a Vercel usa para escolher o Node do build. O Angular 22
+exige `^22.22.3 || ^24.15.0 || >=26.0.0`, então um Node abaixo disso falha na
+instalação, não no build.
 
 ```bash
-ng build
+nvm use      # lê o .nvmrc
+npm ci
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## Rodando em desenvolvimento
 
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+O shell sozinho **não** renderiza nenhum jogo: ele busca o remote pelo
+manifesto e a rota `/valorant` falha se não houver ninguém em `:4300`. Suba os
+dois, em terminais separados:
 
 ```bash
-ng test
+# no repositório esr-valorant
+npm start          # :4300
+
+# aqui
+npm start          # :4200
 ```
 
-## Running end-to-end tests
+O manifesto que liga os dois é escolhido por ambiente:
 
-For end-to-end (e2e) testing, run:
+- `public/federation.manifest.json` → dev, aponta para `localhost:4300`
+- `public/federation.manifest.prod.json` → produção, aponta para a URL do remote
+
+Trocar de ambiente é `fileReplacements` em `angular.json`, não código.
+
+## Build e testes
 
 ```bash
-ng e2e
+npm run build      # dist/esports-readers/browser
+npm test
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+## Deploy
 
-## Additional Resources
+A Vercel lê o `vercel.json` da raiz, que fixa o comando de build e o diretório
+de saída — a saída do Angular fica em `dist/<projeto>/browser`, e não em
+`dist/<projeto>`. O mesmo arquivo reescreve rotas sem extensão para
+`index.html`, de modo que um link direto como `/valorant/ranking` abra em vez de
+404. Caminhos com extensão ficam de fora da regra, para que um chunk ausente
+continue devolvendo 404 em vez de HTML.
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+O remote precisa responder com `Access-Control-Allow-Origin`, já que o shell
+importa os módulos dele de outra origem. Isso está declarado no `vercel.json`
+do `esr-valorant`.
+
+## Uma restrição que não dá para ignorar
+
+O Native Federation só deduplica um pacote compartilhado quando as versões
+batem **exatamente** nos dois lados. Com um descasamento, o remote carrega a
+própria cópia do `@angular/core` e a injeção quebra na fronteira — silenciosamente,
+sem erro de build. Na prática: subir o Angular aqui exige subir o Angular no
+`esr-valorant` no mesmo passo.
