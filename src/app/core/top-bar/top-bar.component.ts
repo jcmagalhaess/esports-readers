@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterModule } from '@angular/router';
@@ -9,11 +9,10 @@ import { TimezoneSelectComponent } from '../timezone-select/containers/timezone-
 @Component({
     selector: 'app-top-bar',
     imports: [
-        CommonModule,
-        RouterModule,
-        MatButtonModule,
-        TimezoneSelectComponent,
-    ],
+    RouterModule,
+    MatButtonModule,
+    TimezoneSelectComponent
+],
     templateUrl: './top-bar.component.html',
     styleUrl: './top-bar.component.scss'
 })

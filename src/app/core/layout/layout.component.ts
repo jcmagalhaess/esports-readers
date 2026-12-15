@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatTabsModule } from '@angular/material/tabs';
@@ -12,12 +12,11 @@ import { TopBarComponent } from '../top-bar/top-bar.component';
 @Component({
     selector: 'app-layout',
     imports: [
-        CommonModule,
-        RouterModule,
-        MatTabsModule,
-        MatTooltipModule,
-        TopBarComponent,
-    ],
+    RouterModule,
+    MatTabsModule,
+    MatTooltipModule,
+    TopBarComponent
+],
     templateUrl: './layout.component.html',
     styleUrl: './layout.component.scss'
 })
