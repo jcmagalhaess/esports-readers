@@ -5,6 +5,8 @@
 /tmp
 /out-tsc
 /bazel-out
+# `/dist` é ancorado na raiz e não cobre os pacotes do workspace.
+/packages/*/dist
 
 # Node
 /node_modules
