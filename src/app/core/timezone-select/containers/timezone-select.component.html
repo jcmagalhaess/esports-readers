@@ -1,20 +1,19 @@
-<mat-form-field appearance="outline" class="w-100" [matTooltip]="tooltip()" matTooltipPosition="below">
-  <mat-select [formControl]="timezone">
+<mat-form-field appearance="outline" class="l-clock" [matTooltip]="tooltip()" matTooltipPosition="below">
+  <mat-select [formControl]="timezone" aria-label="Fuso horário do relógio">
     <mat-select-trigger class="timezone">
-      <strong>
-        @if (loading()) {
-          <mat-spinner [diameter]="25"></mat-spinner>
-        } @else {
-          {{ currentLocalTime() | date: 'HH:mm' }}
-        }
-      </strong>
-      @if (timezone.value) {
-        <span class="timezone__local">
-          ({{ formatedLabel(timezone.value) }})
-        </span>
+      @if (loading()) {
+        <mat-spinner [diameter]="20" aria-label="Carregando horário"></mat-spinner>
+      } @else {
+        <!-- `time` recebe tabular-nums do estilo global: sem isso a largura
+             muda a cada segundo e a barra inteira treme. -->
+        <time class="timezone__clock" [attr.datetime]="currentLocalTime().toISOString()">
+          {{ currentLocalTime() | date: 'HH:mm:ss' }}
+        </time>
+        <span class="timezone__abbr">{{ abbreviation() }}</span>
       }
       @if (usingDeviceClock()) {
-        <span class="timezone__device" aria-label="Horário do dispositivo">*</span>
+        <span class="timezone__device" aria-hidden="true">*</span>
+        <span class="esr-sr-only">Horário do dispositivo: a consulta de horário falhou</span>
       }
     </mat-select-trigger>
     @for (zone of timezoneList(); track zone) {

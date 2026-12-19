@@ -1,0 +1,87 @@
+<header class="l-header">
+  <div class="l-header__bar">
+    <!-- Só no mobile: no desktop a rail já está visível, e um botão que abre
+         o que já está aberto confunde. -->
+    <button
+      type="button"
+      class="l-header__menu"
+      [attr.aria-expanded]="railOpen()"
+      aria-controls="game-rail"
+      aria-label="Abrir menu de jogos"
+      (click)="toggleRail()">
+      <i class="fa-solid fa-bars-staggered" aria-hidden="true"></i>
+    </button>
+
+    <a class="l-header__brand" [routerLink]="['/']" aria-label="esports-readers, página inicial">
+      <span class="l-header__logo" aria-hidden="true">ER</span>
+      <span class="l-header__brand-text">
+        <span class="l-header__name">esports-readers</span>
+        <!-- aria-live: ao trocar de jogo, o leitor de tela anuncia qual
+             remote passou a estar ativo, que é a única pista dessa troca
+             para quem não vê o estado da rail. -->
+        <span class="l-header__subtitle" aria-live="polite">{{ activeRemote() }}</span>
+      </span>
+    </a>
+
+    <div class="l-header__tools">
+      <div class="l-header__search">
+        <i class="fa-solid fa-magnifying-glass l-header__search-icon" aria-hidden="true"></i>
+        <label class="esr-sr-only" for="esr-search">Buscar no {{ activeRemote() }}</label>
+        <input
+          id="esr-search"
+          type="search"
+          class="l-header__search-input"
+          placeholder="Buscar times, jogadores…"
+          autocomplete="off"
+          [value]="searchQuery()"
+          (input)="onSearch($event)" />
+
+        @if (searchQuery()) {
+          <!-- Badge do termo ativo. Zera sozinho ao trocar de jogo, porque a
+               navegação descarta o `q` da URL. -->
+          <button
+            type="button"
+            class="l-header__search-badge"
+            [attr.aria-label]="'Limpar busca por ' + searchQuery()"
+            (click)="clearSearch()">
+            {{ searchQuery() }}
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        }
+      </div>
+
+      <app-timezone-select />
+
+      <button
+        type="button"
+        class="l-header__icon-button"
+        [attr.aria-label]="themeLabel()"
+        [attr.aria-pressed]="theme() === 'dark'"
+        (click)="toggleTheme()">
+        @if (theme() === 'dark') {
+          <i class="fa-solid fa-sun" aria-hidden="true"></i>
+        } @else {
+          <i class="fa-solid fa-moon" aria-hidden="true"></i>
+        }
+      </button>
+    </div>
+  </div>
+
+  <nav class="l-header__nav" aria-label="Seções">
+    <ul class="l-header__nav-list">
+      @for (section of sections; track section.id) {
+        <li>
+          <a
+            class="l-header__nav-item"
+            routerLinkActive="l-header__nav-item--active"
+            #link="routerLinkActive"
+            [routerLink]="gameRoutePrefix() + '/' + section.id"
+            [attr.aria-current]="link.isActive ? 'page' : null"
+            [attr.aria-label]="section.label + ' — ' + section.description">
+            {{ section.label }}
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+</header>

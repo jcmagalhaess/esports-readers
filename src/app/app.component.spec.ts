@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, Router } from '@angular/router';
 import { AppComponent } from './app.component';
-import { routeMFESignal } from './shared/configs/menu.config';
+import { HostStateService } from './core/host-state/host-state.service';
 
 @Component({ selector: 'app-stub-page', changeDetection: ChangeDetectionStrategy.Eager, template: '' })
 class StubPageComponent {}
@@ -45,7 +45,7 @@ describe('AppComponent', () => {
     await TestBed.inject(Router).navigateByUrl('/valorant/schedule');
     fixture.detectChanges();
 
-    expect(routeMFESignal()).toBe('/valorant');
+    expect(TestBed.inject(HostStateService).gameRoutePrefix()).toBe('/valorant');
   });
 
   it('atualiza o prefixo ao trocar de micro frontend', async () => {
@@ -58,6 +58,10 @@ describe('AppComponent', () => {
     await router.navigateByUrl('/rainbow-six');
     fixture.detectChanges();
 
-    expect(routeMFESignal()).toBe('/rainbow-six');
+    const hostState = TestBed.inject(HostStateService);
+
+    expect(hostState.gameRoutePrefix()).toBe('/rainbow-six');
+    // O slug da URL e o GameId do contrato não são a mesma string.
+    expect(hostState.selectedGame()).toBe('r6');
   });
 });

@@ -1,0 +1,141 @@
+/**
+ * Tokens de Design System do esports-readers.
+ *
+ * São custom properties, e não variáveis SCSS, de propósito: este é o
+ * **contrato visual com os remotes**. Uma variável SCSS é resolvida em build e
+ * não existe em runtime, então um remote construído em outro repositório não
+ * alcançaria. Uma custom property em `:root` é lida por qualquer CSS da página,
+ * venha de onde vier — nenhum acoplamento de build entre os cinco repos.
+ *
+ * Pela mesma razão não há utilitários aqui: classe utilitária só existe se o
+ * build que a gerou rodou, e o build do Host não gera o CSS do remote.
+ *
+ * Renomear um token é mudança quebrante para os quatro remotes. O prefixo
+ * `--esr-` é estável.
+ */
+
+:root {
+  /* --- Marca --------------------------------------------------------------
+   * Os valores vêm da paleta Tailwind usada no spec, fixados aqui para que o
+   * resultado não dependa de ninguém ter Tailwind instalado.
+   */
+  --esr-brand-from: #2563eb; /* blue-600 */
+  --esr-brand-to: #4f46e5;   /* indigo-600 */
+  --esr-brand-gradient: linear-gradient(135deg, var(--esr-brand-from), var(--esr-brand-to));
+
+  --esr-accent-50: #eff6ff;
+  --esr-accent-100: #dbeafe;
+  --esr-accent-200: #bfdbfe;
+  --esr-accent-400: #60a5fa;
+  --esr-accent-500: #3b82f6;
+  --esr-accent-600: #2563eb;
+  --esr-accent-700: #1d4ed8;
+
+  /* --- Superfícies e texto (tema claro) ---------------------------------- */
+  --esr-bg: #f8fafc;
+  --esr-surface: #ffffff;
+  --esr-surface-raised: #ffffff;
+  --esr-surface-sunken: #f1f5f9;
+  --esr-surface-hover: #f1f5f9;
+  --esr-border: #e2e8f0;
+  --esr-border-strong: #cbd5e1;
+
+  --esr-text: #0f172a;
+  --esr-text-muted: #64748b;
+  --esr-text-inverse: #ffffff;
+  /* Sobre a faixa da marca. Branco puro passa AA nos dois tons do gradiente. */
+  --esr-text-on-brand: #ffffff;
+
+  /* --- Estado -------------------------------------------------------------
+   * Pares escolhidos para manter ≥ 4.5:1 com `--esr-text` no claro e no escuro.
+   */
+  --esr-live: #dc2626;
+  --esr-live-bg: #fef2f2;
+  --esr-upcoming: #d97706;
+  --esr-upcoming-bg: #fffbeb;
+  --esr-finished: #475569;
+  --esr-finished-bg: #f1f5f9;
+
+  /* --- Foco ---------------------------------------------------------------
+   * Anel de foco é requisito de acessibilidade, não enfeite: todo elemento
+   * interativo usa este token. Nunca `outline: none` sem substituto.
+   */
+  --esr-focus-ring: 0 0 0 2px var(--esr-surface), 0 0 0 4px var(--esr-accent-600);
+
+  /* --- Métrica ------------------------------------------------------------ */
+  --esr-radius-sm: 6px;
+  --esr-radius: 10px;
+  --esr-radius-lg: 16px;
+  --esr-radius-full: 9999px;
+
+  --esr-space-1: 4px;
+  --esr-space-2: 8px;
+  --esr-space-3: 12px;
+  --esr-space-4: 16px;
+  --esr-space-5: 24px;
+  --esr-space-6: 32px;
+
+  --esr-shadow-sm: 0 1px 2px rgb(15 23 42 / 6%);
+  --esr-shadow: 0 4px 12px rgb(15 23 42 / 8%);
+  --esr-shadow-lg: 0 12px 32px rgb(15 23 42 / 16%);
+
+  /*
+   * O header tem duas linhas: a barra (marca, busca, relógio) e a de seções.
+   * `--esr-header-height` é o total — usar só a altura da barra como offset
+   * escondia o primeiro jogo da rail atrás da linha de seções.
+   */
+  --esr-header-bar-height: 64px;
+  --esr-header-nav-height: 45px; /* 44 do alvo de toque + 1 da borda */
+  --esr-header-height: calc(var(--esr-header-bar-height) + var(--esr-header-nav-height));
+  --esr-rail-width: 76px;
+  /* Alvo mínimo de toque. Abaixo disso o mobile fica inutilizável. */
+  --esr-touch-target: 44px;
+
+  --esr-z-rail: 30;
+  --esr-z-header: 40;
+  --esr-z-drawer: 50;
+
+  --esr-font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --esr-duration-fast: 120ms;
+  --esr-duration: 200ms;
+  --esr-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/**
+ * Tema escuro por **classe**, não por `prefers-color-scheme` sozinho.
+ *
+ * A preferência do sistema só decide o valor inicial; a escolha explícita do
+ * usuário vence e persiste. Quem aplica a classe é o `HostStateService`.
+ */
+.dark {
+  --esr-bg: #020617;
+  --esr-surface: #0f172a;
+  --esr-surface-raised: #1e293b;
+  --esr-surface-sunken: #020617;
+  --esr-surface-hover: #1e293b;
+  --esr-border: #1e293b;
+  --esr-border-strong: #334155;
+
+  --esr-text: #f1f5f9;
+  --esr-text-muted: #94a3b8;
+  --esr-text-inverse: #0f172a;
+
+  /* Azul 600 em fundo escuro não alcança 4.5:1; os tons claros alcançam. */
+  --esr-accent-400: #60a5fa;
+  --esr-accent-500: #93c5fd;
+  --esr-accent-600: #bfdbfe;
+
+  --esr-live: #f87171;
+  --esr-live-bg: #450a0a;
+  --esr-upcoming: #fbbf24;
+  --esr-upcoming-bg: #451a03;
+  --esr-finished: #94a3b8;
+  --esr-finished-bg: #1e293b;
+
+  --esr-focus-ring: 0 0 0 2px var(--esr-surface), 0 0 0 4px var(--esr-accent-400);
+
+  --esr-shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
+  --esr-shadow: 0 4px 12px rgb(0 0 0 / 50%);
+  --esr-shadow-lg: 0 12px 32px rgb(0 0 0 / 60%);
+}

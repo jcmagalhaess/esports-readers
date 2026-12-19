@@ -57,6 +57,39 @@ describe('TimezoneSelectService', () => {
     expect(tokyo.getDate()).toBe(1);
   });
 
+  describe('toUtcInstant', () => {
+    const payload = (currentLocalTime: string, seconds: number) =>
+      ({
+        timeZone: 'x',
+        currentLocalTime,
+        currentUtcOffset: { seconds, milliseconds: 0, ticks: 0, nanoseconds: 0 },
+      }) as never;
+
+    it('transforma hora de parede mais offset num instante UTC', () => {
+      // 10:30 em Fortaleza (UTC-3) é 13:30 UTC.
+      const instant = service.toUtcInstant(payload('2026-01-01T10:30:00', -3 * 3600));
+
+      expect(instant?.toISOString()).toBe('2026-01-01T13:30:00.000Z');
+    });
+
+    it('funciona com offset positivo', () => {
+      // 22:30 em Tóquio (UTC+9) é 13:30 UTC.
+      const instant = service.toUtcInstant(payload('2026-01-01T22:30:00', 9 * 3600));
+
+      expect(instant?.toISOString()).toBe('2026-01-01T13:30:00.000Z');
+    });
+
+    it('devolve null sem offset, em vez de adivinhar', () => {
+      const semOffset = { timeZone: 'x', currentLocalTime: '2026-01-01T10:30:00' } as never;
+
+      expect(service.toUtcInstant(semOffset)).toBeNull();
+    });
+
+    it('devolve null quando a hora não parseia', () => {
+      expect(service.toUtcInstant(payload('não é hora', 0))).toBeNull();
+    });
+  });
+
   it('respeita o horário de verão do fuso, e não o do navegador', () => {
     // Em julho Nova York está em EDT (UTC-4); em janeiro, EST (UTC-5).
     const julho = service.getLocalTimeInZone(

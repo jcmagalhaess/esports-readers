@@ -29,6 +29,10 @@ export const LIMITS = {
   tabLabelMaxLength: 32,
   /** `tabs[].id` vira segmento de URL. */
   tabIdMaxLength: 32,
+  /** Qualquer segmento passado a `navigate()`. */
+  routeSegmentMaxLength: 32,
+  /** `reportError().scope` — identificador de origem dentro do remote. */
+  errorScopeMaxLength: 64,
   /** Mais abas que isso não cabem na topbar nem em tela de celular. */
   maxTabs: 12,
   /** Profundidade máxima de `navigate()` dentro do jogo. */

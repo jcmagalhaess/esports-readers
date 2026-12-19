@@ -32,7 +32,15 @@ configuração extra.
 | `src/main.ts` | `initFederation(manifest)` **antes** do bootstrap — é a única ordem válida |
 | `src/bootstrap.ts` | `bootstrapApplication(AppComponent, appConfig)` |
 | `src/app/app.routes.ts` | Rotas do host + `loadRemoteModule` por jogo + catch-all `coming-soon` |
-| `src/app/core/layout/` | Shell visual: game rail, topbar, sidebar, `<ng-content>` do remote |
+| `src/app/core/host-state/` | `HostStateService` — dono único do estado global e das ações do contrato |
+| `src/app/core/remote-outlet/` | Carga do remote com timeout, validação de manifesto e fallback |
+| `src/app/core/header/` | Barra fixa: marca, seções, busca, relógio, tema, botão do drawer |
+| `src/app/core/game-rail/` | Rail de jogos: coluna no desktop, drawer no mobile |
+| `src/app/core/clock/` | `zonedTime` — conversão de fuso, usada pelo relógio do host |
+| `src/styles/_tokens.scss` | **Contrato visual** com os remotes: custom properties `--esr-*` |
+| `src/app/shared/configs/games.config.ts` | Registro `GameId` ↔ slug ↔ sigla ↔ remote |
+| `src/app/shared/configs/sections.config.ts` | As seis seções do Host |
+| `src/app/core/layout/` | Composição: skip link, header, rail, outlet, sidebar |
 | `src/app/core/top-bar/` | Navegação auxiliar (`MENU_AUX`) prefixada pelo `routeMFESignal` |
 | `src/app/core/sidebar/` | Play Now, Weekly Ranking, Leagues |
 | `src/app/core/timezone-select/` | Fuso + relógio, default `America/Fortaleza` |
@@ -46,17 +54,30 @@ configuração extra.
 Boa parte do que os agentes abaixo governam **ainda não existe**. Não trate as seções
 seguintes como descrição do código de hoje; trate como o contrato que está sendo construído.
 
-Existe hoje: federação com um único remote (`esr-valorant`), rail + topbar + sidebar,
-`routeMFESignal`, seletor de fuso com fallback para o relógio do dispositivo, `coming-soon`,
-e o pacote **`@esr/host-contract` 1.0.0** (`packages/host-contract/`) com os tipos, o token
-e a validação de runtime — já compartilhado como singleton no `remoteEntry.json`, mas ainda
-**sem consumidor**: ninguém provê `ESR_HOST_CONTEXT` no host.
+Existe hoje: shell visual completo (header fixo, game rail com drawer mobile, seis seções,
+busca, relógio BRT, dark mode), tokens de design, `@esr/host-contract` 1.0.0,
+`HostStateService` provido em `ESR_HOST_CONTEXT`, e carga de remote com timeout, validação
+de manifesto e fallback.
 
-Ainda **não** existe: o `HostStateService` que implementa o contrato, estado global
-(`selectedGame`, `activeTab`, `theme`, `searchQuery`), dark mode, tipografia Inter, CSP,
-Playwright, remotes `esr-cs2` / `esr-lol` / `esr-r6`. O `MENU` já aponta para
-`/league-of-legends` e `/rainbow-six`, que hoje caem no catch-all; **CS2 não está no `MENU`
-nem no manifesto**.
+Ainda **não** existe: remotes `esr-cs2` / `esr-lol` / `esr-r6` (os três caem no fallback de
+"fora do ar", o que é o comportamento certo), CSP e demais headers em `vercel.json`,
+Playwright/E2E, e o conteúdo das seções — que é de cada shell, não do Host.
+
+**Sobre `./manifest`:** o contrato o declara obrigatório, mas o Host **não** recusa um
+remote que não o exponha — o `esr-valorant` publicado hoje não expõe, e precisa continuar
+abrindo. A falha vira aviso no console; o único efeito é o Host não saber quais seções
+aquele jogo implementa (`activeSectionSupported()` fica `null`).
+
+## Camada visual
+
+Tokens em `src/styles/_tokens.scss`, como **custom properties CSS**, não SCSS nem Tailwind.
+A razão é de arquitetura, não de gosto: classe utilitária só existe se o build que a gerou
+rodou, e o build do Host não gera o CSS dos remotes — cada um dos quatro precisaria de uma
+config espelhada. Uma custom property em `:root` é lida por qualquer CSS da página, venha
+de onde vier. Os valores da marca são os da paleta Tailwind do spec (`blue-600` `#2563eb`,
+`indigo-600` `#4f46e5`), fixados para não depender de ninguém ter Tailwind.
+
+Renomear um token `--esr-*` é mudança quebrante para os quatro remotes.
 
 ---
 
@@ -116,6 +137,17 @@ na federação — o `inject()` do remote alcança o injector do host e encontra
 Forma em `packages/host-contract/src/host-context.ts`: `HostContext` = `{ contractVersion,
 state, actions }`, com `state` reunindo `selectedGame`, `activeTab`, `theme`, `searchQuery`,
 `timezone` e `now`, e `actions` reunindo `setActiveTab`, `navigate`, `reportError` e `track`.
+
+Implementado por `HostStateService.asContext()`. Três pontos que não se leem no tipo:
+
+- **`GameId` ≠ slug de URL.** O contrato usa `lol` e `r6`; as rotas e os assets usam
+  `league-of-legends` e `rainbow-six`. A tradução é `games.config.ts`, decisão do host — o
+  remote declara só o `id`.
+- **`activeTab` só existe depois de `registerManifest()`.** Sem manifesto validado o host
+  não sabe quais abas existem, então um segmento na URL não vira aba ativa só por estar lá.
+  Enquanto a carga de remote não chamar `registerManifest`, `activeTab` é sempre `null`.
+- **Ação recusada não lança.** Uma exceção atravessaria a fronteira para dentro do remote.
+  O host recusa, escreve no console e segue de pé.
 
 ### Regras do contrato
 

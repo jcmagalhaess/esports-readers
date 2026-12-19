@@ -14,7 +14,15 @@ export type Theme = 'light' | 'dark';
 export interface HostState {
   /** Jogo ativo, derivado do primeiro segmento da URL. */
   readonly selectedGame: Signal<GameId | null>;
-  /** Aba ativa. Sempre um `id` declarado em `manifest.tabs`, ou `null`. */
+  /**
+   * Seção ativa, validada contra a lista de seções **do host**, ou `null`.
+   *
+   * Do host, e não contra o `manifest.tabs` do remote: a barra de navegação
+   * existe antes de qualquer remote carregar e continua utilizável se o remote
+   * cair. `manifest.tabs` diz quais dessas seções o remote implementa — serve
+   * para o host distinguir "este jogo não tem esta seção" de "o remote ainda
+   * não respondeu", não para autorizar a navegação.
+   */
   readonly activeTab: Signal<string | null>;
   readonly theme: Signal<Theme>;
   /** Já normalizada pelo host. Texto puro, nunca HTML. */

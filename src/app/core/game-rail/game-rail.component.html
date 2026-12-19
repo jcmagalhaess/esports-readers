@@ -1,0 +1,45 @@
+@if (railOpen()) {
+  <!-- Fecha ao clicar fora. `aria-hidden` porque o botão de fechar do painel
+       já oferece a mesma ação de forma acessível. -->
+  <div class="l-rail__backdrop" aria-hidden="true" (click)="close()"></div>
+}
+
+<nav
+  #panel
+  id="game-rail"
+  class="l-rail"
+  [class.l-rail--open]="railOpen()"
+  aria-label="Jogos"
+  (keydown)="onPanelKeydown($event)">
+
+  <div class="l-rail__head">
+    <span class="l-rail__head-title" id="rail-title">Jogos</span>
+    <button
+      type="button"
+      class="l-rail__close"
+      aria-label="Fechar menu de jogos"
+      (click)="close()">
+      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <ul class="l-rail__list">
+    @for (game of games; track game.id) {
+      <li>
+        <button
+          type="button"
+          class="l-rail__item"
+          [class.l-rail__item--active]="selectedGame() === game.id"
+          [attr.aria-label]="game.label"
+          [attr.aria-current]="selectedGame() === game.id ? 'page' : null"
+          [title]="game.label"
+          (click)="select(game.id)">
+          <!-- A sigla é decorativa para quem usa leitor de tela: o nome
+               completo já está no aria-label, e ler "V A L" seria ruído. -->
+          <span class="l-rail__short" aria-hidden="true">{{ game.short }}</span>
+          <span class="l-rail__label">{{ game.label }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+</nav>

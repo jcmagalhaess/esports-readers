@@ -6,7 +6,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { DEFAULT_TIMEZONE } from '@esr/host-contract';
 import { startWith } from 'rxjs';
+import { HostStateService } from '../../host-state/host-state.service';
 import { TimezoneSelectService } from '../services/timezone-select.service';
 
 
@@ -27,18 +29,30 @@ import { TimezoneSelectService } from '../services/timezone-select.service';
 })
 export class TimezoneSelectComponent implements OnInit {
   private readonly _service = inject(TimezoneSelectService);
+  private readonly _hostState = inject(HostStateService);
   private readonly _destroyRef = inject(DestroyRef);
 
-  public timezone = new FormControl<string>('America/Fortaleza');
+  public timezone = new FormControl<string>(DEFAULT_TIMEZONE);
   public timezoneList = signal<string[]>([]);
-  public currentLocalTime = signal<Date>(new Date());
+
+  /**
+   * O horário exibido vem do relógio do host, não de um estado próprio.
+   *
+   * Este componente **escolhe** o fuso e **alimenta** o relógio com a hora da
+   * API; quem guarda a hora é o `HostStateService`, porque a mesma hora precisa
+   * chegar aos remotes pelo contrato. Dois relógios na mesma tela divergem.
+   */
+  public readonly currentLocalTime = this._hostState.now;
 
   /**
    * Verdadeiro quando o horário veio do relógio do dispositivo, e não da API.
    * O horário continua sendo o do fuso escolhido, mas depende de o relógio
    * local estar certo — por isso a interface avisa.
    */
-  public readonly usingDeviceClock = signal<boolean>(false);
+  public readonly usingDeviceClock = this._hostState.usingDeviceClock;
+
+  /** `BRT` para America/Fortaleza. Derivado do ICU, não tabelado. */
+  public readonly abbreviation = this._hostState.timezoneAbbreviation;
 
   private readonly _loadingList = toSignal(this._service.loadingList$, { initialValue: false });
   private readonly _loadingByName = toSignal(this._service.loadingByName$, { initialValue: false });
@@ -58,18 +72,22 @@ export class TimezoneSelectComponent implements OnInit {
       .subscribe((zone) => {
         if (!zone) return;
 
+        this._hostState.setTimezone(zone);
+
         this._service
           .getTimezoneByName(zone)
           .then((res) => {
-            this.currentLocalTime.set(new Date(res.currentLocalTime));
-            this.usingDeviceClock.set(false);
+            const instant = this._service.toUtcInstant(res);
+
+            // Payload que não permite calcular o instante vale tanto quanto
+            // uma falha de rede: melhor o relógio local, avisado, do que uma
+            // hora deslocada por palpite.
+            if (instant) this._hostState.syncClock(instant);
+            else this._hostState.fallbackToDeviceClock();
           })
           // Sem isso o horário congela no do navegador, exibido sob o rótulo de
           // outro fuso — errado sem parecer errado.
-          .catch(() => {
-            this.currentLocalTime.set(this._service.getLocalTimeInZone(zone));
-            this.usingDeviceClock.set(true);
-          });
+          .catch(() => this._hostState.fallbackToDeviceClock());
       });
   }
 

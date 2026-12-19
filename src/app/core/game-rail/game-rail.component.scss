@@ -1,0 +1,165 @@
+:host {
+  display: contents;
+}
+
+.l-rail {
+  /*
+   * `sticky` em fluxo normal, e não `fixed`: em fluxo a rail já nasce abaixo
+   * do header sem depender de um offset calculado à mão — era o que escondia
+   * o primeiro jogo atrás da linha de seções. O `top` passa a valer só
+   * durante o scroll, onde errar por um pixel não esconde nada.
+   */
+  position: sticky;
+  top: var(--esr-header-height);
+  align-self: flex-start;
+  z-index: var(--esr-z-rail);
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  width: var(--esr-rail-width);
+  height: calc(100vh - var(--esr-header-height));
+  padding: var(--esr-space-3) var(--esr-space-2);
+  border-right: 1px solid var(--esr-border);
+  background: var(--esr-surface);
+
+  &__head {
+    display: none;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esr-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: var(--esr-touch-target);
+    padding: var(--esr-space-2) 0;
+    border: 1px solid transparent;
+    border-radius: var(--esr-radius);
+    background: var(--esr-surface-sunken);
+    color: var(--esr-text-muted);
+    font: inherit;
+    cursor: pointer;
+    transition:
+      background var(--esr-duration-fast) var(--esr-ease),
+      color var(--esr-duration-fast) var(--esr-ease);
+
+    &:hover {
+      background: var(--esr-surface-hover);
+      color: var(--esr-text);
+    }
+
+    /* Estado ativo com gradiente da marca — e não só cor de texto, que
+       sozinha não distingue o suficiente em tela pequena. */
+    &--active {
+      background: var(--esr-brand-gradient);
+      color: var(--esr-text-on-brand);
+
+      &:hover {
+        color: var(--esr-text-on-brand);
+        filter: brightness(1.08);
+      }
+    }
+  }
+
+  &__short {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  /* No desktop a sigla basta; o nome completo vive no title e no aria-label. */
+  &__label {
+    display: none;
+  }
+
+  &__backdrop {
+    display: none;
+  }
+}
+
+/* --- Mobile: a mesma rail vira drawer ------------------------------------ */
+@media (max-width: 767px) {
+  .l-rail {
+    /* Sobreposto, não em fluxo: no mobile a rail é drawer e não ocupa coluna. */
+    position: fixed;
+    inset: 0 auto 0 0;
+    height: auto;
+    z-index: var(--esr-z-drawer);
+    width: min(78vw, 300px);
+    padding: var(--esr-space-3);
+    box-shadow: var(--esr-shadow-lg);
+    transform: translateX(-100%);
+    transition: transform var(--esr-duration) var(--esr-ease);
+
+    &--open {
+      transform: translateX(0);
+    }
+
+    &__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: var(--esr-header-height);
+      margin-bottom: var(--esr-space-2);
+    }
+
+    &__head-title {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    &__close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--esr-touch-target);
+      height: var(--esr-touch-target);
+      border: none;
+      border-radius: var(--esr-radius);
+      background: transparent;
+      color: var(--esr-text);
+      font-size: 1.125rem;
+      cursor: pointer;
+
+      &:hover {
+        background: var(--esr-surface-hover);
+      }
+    }
+
+    &__item {
+      flex-direction: row;
+      gap: var(--esr-space-3);
+      justify-content: flex-start;
+      padding: var(--esr-space-2) var(--esr-space-3);
+    }
+
+    &__short {
+      min-width: 2.5rem;
+      text-align: center;
+    }
+
+    &__label {
+      display: inline;
+      font-size: 0.9375rem;
+      font-weight: 500;
+    }
+
+    &__backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: calc(var(--esr-z-drawer) - 1);
+      display: block;
+      background: rgb(2 6 23 / 55%);
+    }
+  }
+}

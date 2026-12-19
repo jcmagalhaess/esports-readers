@@ -1,0 +1,68 @@
+.l-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esr-space-3);
+  min-height: 60vh;
+  padding: var(--esr-space-6) var(--esr-space-4);
+  text-align: center;
+
+  &__icon {
+    font-size: 2.5rem;
+    color: var(--esr-text-muted);
+  }
+
+  &__title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--esr-text);
+  }
+
+  &__text {
+    max-width: 48ch;
+    color: var(--esr-text-muted);
+  }
+
+  &__detail {
+    max-width: 60ch;
+    padding: var(--esr-space-2) var(--esr-space-3);
+    border-radius: var(--esr-radius-sm);
+    background: var(--esr-surface-sunken);
+    color: var(--esr-text-muted);
+    font-size: 0.8125rem;
+  }
+
+  &__actions {
+    display: flex;
+    gap: var(--esr-space-2);
+    margin-top: var(--esr-space-2);
+  }
+
+  &__button {
+    min-height: var(--esr-touch-target);
+    padding: 0 var(--esr-space-5);
+    border: 1px solid var(--esr-border-strong);
+    border-radius: var(--esr-radius);
+    background: var(--esr-surface);
+    color: var(--esr-text);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background var(--esr-duration-fast) var(--esr-ease);
+
+    &:hover {
+      background: var(--esr-surface-hover);
+    }
+
+    &--primary {
+      border-color: transparent;
+      background: var(--esr-brand-gradient);
+      color: var(--esr-text-on-brand);
+
+      &:hover {
+        filter: brightness(1.08);
+      }
+    }
+  }
+}

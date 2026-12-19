@@ -1,15 +1,44 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
   <meta charset="utf-8">
   <title>E-sports Readers</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <!--
+    A Inter é self-hospedada via @fontsource-variable/inter, importada em
+    styles.scss. Os <link> para fonts.googleapis.com e fonts.gstatic.com foram
+    removidos: eram duas origens de terceiro na CSP e dois round-trips no load.
+  -->
+  <script>
+    /*
+     * Tema aplicado antes da primeira pintura.
+     *
+     * Precisa ser inline e síncrono: qualquer coisa que espere o bootstrap do
+     * Angular pinta a tela clara primeiro e troca depois, e o flash branco
+     * numa página escura é bem mais perceptível que o inverso.
+     *
+     * CSP: este bloco exige um hash em `script-src` (não `'unsafe-inline'`).
+     * Se o conteúdo mudar, o hash muda — recalcule com:
+     *   openssl dgst -sha256 -binary bloco.js | openssl base64
+     * A fonte da verdade do tema continua sendo o HostStateService; isto só
+     * adianta a leitura do mesmo valor.
+     */
+    (function () {
+      try {
+        var stored = localStorage.getItem('esr.theme');
+        var dark = stored === 'dark' || (stored === null &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.classList.add('dark');
+      } catch (e) {
+        /* Storage bloqueado: segue no tema claro, sem quebrar o carregamento. */
+      }
+    })();
+  </script>
 </head>
-<body class="mat-typography">
+<body>
   <app-root></app-root>
 </body>
 </html>

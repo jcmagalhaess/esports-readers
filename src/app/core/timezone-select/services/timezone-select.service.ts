@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, finalize } from 'rxjs';
+import { zonedTime } from '../../clock/zoned-time';
 import { TimezoneOutput } from './entities/timezone.entity';
 import { TimezoneSelectRepository } from './repository/timezone-select.repository';
 
@@ -52,33 +53,33 @@ export class TimezoneSelectService {
   /**
    * Hora corrente em `zone`, calculada no navegador.
    *
-   * Devolve um Date cujo horário de parede *local* é o do fuso pedido, porque é
-   * assim que o `date` pipe vai formatá-lo — a mesma convenção do payload da
-   * API, que vem sem offset. Deslocar o Date é o que faz `HH:mm` exibir a hora
-   * do fuso escolhido em vez da hora do navegador.
+   * Delega para `zonedTime`, que é a mesma conversão usada pelo relógio do
+   * host. Duas cópias dessa aritmética divergiriam no primeiro ajuste.
    */
   public getLocalTimeInZone(zone: string, now: Date = new Date()): Date {
-    const parts = new Intl.DateTimeFormat('en-US', {
-      timeZone: zone,
-      hourCycle: 'h23',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    }).formatToParts(now);
+    return zonedTime(zone, now);
+  }
 
-    const at = (type: Intl.DateTimeFormatPartTypes) =>
-      Number(parts.find((part) => part.type === type)?.value);
+  /**
+   * Instante UTC verdadeiro a partir da resposta da API.
+   *
+   * `currentLocalTime` vem **sem offset** — é hora de parede do fuso, não um
+   * instante. Interpretá-la como UTC e descontar `currentUtcOffset.seconds` é
+   * o que a transforma num ponto na linha do tempo, que é o único formato em
+   * que dá para comparar com o relógio do dispositivo e medir o desvio.
+   *
+   * Devolve `null` quando o payload não permite esse cálculo: melhor assumir o
+   * relógio local, e avisar, do que deslocar a hora por um palpite.
+   */
+  public toUtcInstant(output: TimezoneOutput): Date | null {
+    const offsetSeconds = output?.currentUtcOffset?.seconds;
 
-    return new Date(
-      at('year'),
-      at('month') - 1,
-      at('day'),
-      at('hour'),
-      at('minute'),
-      at('second')
-    );
+    if (typeof offsetSeconds !== 'number' || !Number.isFinite(offsetSeconds)) return null;
+
+    const wallClockAsUtc = Date.parse(`${ output.currentLocalTime }Z`);
+
+    if (Number.isNaN(wallClockAsUtc)) return null;
+
+    return new Date(wallClockAsUtc - offsetSeconds * 1000);
   }
 }

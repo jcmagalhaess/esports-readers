@@ -1,15 +1,37 @@
+:host {
+  display: block;
+}
+
+.l-clock {
+  width: 150px;
+}
+
 .timezone {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  &__local {
-    font-size: 12px;
-    text-transform: uppercase;
-    color: gray;
+  gap: var(--esr-space-2);
+
+  &__clock {
+    /* Redundante com a regra global em `time`, mantida aqui porque é o
+       requisito que mais dói quando se perde num refactor de seletor. */
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+    font-weight: 600;
+    color: var(--esr-text);
   }
+
+  &__abbr {
+    padding: 2px var(--esr-space-2);
+    border-radius: var(--esr-radius-sm);
+    background: var(--esr-surface-sunken);
+    color: var(--esr-text-muted);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
   &__device {
-    font-size: 12px;
-    color: gray;
-    margin-left: -6px;
+    color: var(--esr-upcoming);
+    font-weight: 700;
   }
 }

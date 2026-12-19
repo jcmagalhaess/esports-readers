@@ -1,15 +1,28 @@
-import { loadRemoteModule } from '@angular-architects/native-federation';
 import { Routes } from '@angular/router';
+import { loadGameRoutes } from './core/remote-outlet/remote-loader';
+import { GAMES } from './shared/configs/games.config';
+import { DEFAULT_SECTION } from './shared/configs/sections.config';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'valorant', pathMatch: 'full' },
-  {
-    path: 'valorant',
-    loadChildren: () => loadRemoteModule('esr-valorant', './Valorant').then(m => m.routes),
-  },
-  // Jogos e seções ainda sem micro frontend publicado caem aqui em vez de virar clique morto.
+  { path: '', redirectTo: `/valorant/${ DEFAULT_SECTION.id }`, pathMatch: 'full' },
+
+  /*
+   * Uma rota por jogo, derivada de `GAMES` em vez de escrita à mão: jogo novo
+   * entra no registro e passa a rotear sozinho, sem ficar faltando aqui.
+   *
+   * `loadGameRoutes` nunca rejeita — remote fora do ar ou lento resolve para o
+   * fallback. É o que mantém a falha contida no outlet, com header e game rail
+   * de pé.
+   */
+  ...GAMES.map((game) => ({
+    path: game.slug,
+    loadChildren: loadGameRoutes(game),
+  })),
+
+  // Seções e jogos ainda sem micro frontend publicado caem aqui em vez de
+  // virar clique morto.
   {
     path: '**',
-    loadComponent: () => import('./core/coming-soon/coming-soon.component').then(m => m.ComingSoonComponent),
+    loadComponent: () => import('./core/coming-soon/coming-soon.component').then((m) => m.ComingSoonComponent),
   },
 ];

@@ -1,35 +1,17 @@
+<!-- Primeiro elemento focável da página: deixa o teclado pular o header e a
+     rail e cair direto no conteúdo do shell. -->
+<a class="esr-skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+<app-header />
+
 <div class="l-main">
-  <div class="l-main__sidemenu">
-    <div class="l-main__toggle">
-      <i class="fa-solid fa-bars-staggered"></i>
-    </div>
-    <nav class="l-main__nav">
-      @for (link of navLinks; track link) {
-        <a
-          [routerLink]="link.route"
-          routerLinkActive="l-main__nav-item--active"
-          class="l-main__nav-item"
-          [matTooltip]="link.label"
-          matTooltipPosition="after">
-          <figure>
-            <img [src]="routerAssets(link.route)" alt="{{ link.label }}">
-          </figure>
-        </a>
-      }
-    </nav>
-  </div>
+  <app-game-rail />
+
   <div class="l-main__content">
-    <div class="l-main__topbar">
-      <app-top-bar></app-top-bar>
-    </div>
-    <div class="l-main__body">
-      <app-sidebar></app-sidebar>
-      <main class="l-main__outlet p-4">
-        <ng-content></ng-content>
-      </main>
-    </div>
+    <main id="conteudo" class="l-main__outlet" tabindex="-1">
+      <ng-content />
+    </main>
+
+    <app-sidebar />
   </div>
 </div>
-
-
-

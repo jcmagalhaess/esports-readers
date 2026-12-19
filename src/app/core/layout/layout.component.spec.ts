@@ -31,7 +31,20 @@ describe('LayoutComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('monta o caminho do ícone a partir da rota do jogo', () => {
-    expect(component.routerAssets('/valorant')).toContain('/valorant.png');
+  it('monta header, game rail e a região de conteúdo', () => {
+    const el: HTMLElement = fixture.nativeElement;
+
+    expect(el.querySelector('app-header')).toBeTruthy();
+    expect(el.querySelector('app-game-rail')).toBeTruthy();
+    expect(el.querySelector('main#conteudo')).toBeTruthy();
+  });
+
+  it('abre com um skip link apontando para o conteúdo', () => {
+    const skip = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('.esr-skip-link');
+
+    // Precisa ser o primeiro focável da página, senão quem usa teclado
+    // atravessa header e rail inteiros antes de chegar ao shell.
+    expect(skip).toBeTruthy();
+    expect(skip!.getAttribute('href')).toBe('#conteudo');
   });
 });
