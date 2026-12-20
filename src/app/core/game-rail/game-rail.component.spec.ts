@@ -4,6 +4,7 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 import { GameRailComponent } from './game-rail.component';
 import { HostStateService } from '../host-state/host-state.service';
+import { GAMES } from '../../shared/configs/games.config';
 
 @Component({ selector: 'app-stub', changeDetection: ChangeDetectionStrategy.Eager, template: '' })
 class StubComponent {}
@@ -35,12 +36,39 @@ describe('GameRailComponent', () => {
     fixture.detectChanges();
   });
 
-  it('lista os quatro jogos pela sigla', () => {
-    const siglas = Array.from(el().querySelectorAll('.l-rail__short')).map((s) =>
-      s.textContent!.trim()
+  it('mostra a arte de cada jogo', () => {
+    const artes = buttons().map((b) =>
+      b.querySelector<HTMLImageElement>('.l-rail__icon')?.getAttribute('src')
     );
 
-    expect(siglas).toEqual(['VAL', 'LOL', 'CS2', 'R6']);
+    expect(artes).toEqual([
+      '/assets/img/valorant.png',
+      '/assets/img/league-of-legends.png',
+      '/assets/img/cs2.png',
+      '/assets/img/rainbow-six.png',
+    ]);
+  });
+
+  it('cai na sigla quando um jogo não tem arte, em vez de sumir do rail', () => {
+    // `icon` é opcional de propósito: um jogo novo entra no rail antes de a
+    // arte existir — foi exatamente o que já deixou o CS2 fora do rail.
+    // A lista é trocada antes do primeiro `detectChanges`, senão o OnPush
+    // nunca reavalia o `@for`.
+    const semArte = TestBed.createComponent(GameRailComponent);
+    Object.assign(semArte.componentInstance, { games: [{ ...GAMES[2]!, icon: undefined }] });
+    semArte.detectChanges();
+
+    const raiz: HTMLElement = semArte.nativeElement;
+
+    expect(raiz.querySelectorAll('.l-rail__item').length).toBe(1);
+    expect(raiz.querySelector('.l-rail__icon')).toBeNull();
+    expect(raiz.querySelector('.l-rail__short')!.textContent!.trim()).toBe('CS2');
+  });
+
+  it('não dá a arte ao leitor de tela: o nome do jogo já está no botão', () => {
+    for (const img of Array.from(el().querySelectorAll<HTMLImageElement>('.l-rail__icon'))) {
+      expect(img.getAttribute('alt')).toBe('');
+    }
   });
 
   it('dá nome acessível a cada botão, porque a sigla sozinha não se explica', () => {

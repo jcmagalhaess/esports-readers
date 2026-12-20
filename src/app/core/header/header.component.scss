@@ -3,18 +3,45 @@
 }
 
 .l-header {
-  position: sticky;
-  top: 0;
+  /*
+   * Sem `sticky`: o host é uma casca de 100vh e quem rola é o outlet do
+   * shell (ver `layout.component.scss`). Header e rail nunca saem da tela
+   * porque nunca entram no fluxo de rolagem — não por estarem grudados nele.
+   */
+  position: relative;
   z-index: var(--esr-z-header);
   background: var(--esr-surface);
   border-bottom: 1px solid var(--esr-border);
 
   &__bar {
     display: flex;
+    /* `wrap` só tem efeito abaixo de 1024px, onde a nav ganha `flex-basis:
+       100%` e cai para a segunda linha. No desktop nada quebra. */
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--esr-space-3);
     min-height: var(--esr-header-bar-height);
     padding: 0 var(--esr-space-4);
+  }
+
+  /*
+   * Os dois lados crescem a partir de base zero, então recebem a mesma fatia
+   * do espaço livre e a nav do meio fica centrada na viewport. Centralizar
+   * com `justify-content` na própria lista não serviria: ela rola na
+   * horizontal, e conteúdo centrado num container de scroll fica inalcançável
+   * pela esquerda quando transborda.
+   */
+  &__side {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    gap: var(--esr-space-3);
+    min-width: 0;
+
+    &--end {
+      justify-content: flex-end;
+      gap: var(--esr-space-2);
+    }
   }
 
   &__menu {
@@ -38,8 +65,10 @@
 
   &__brand {
     display: flex;
+    flex: 0 1 auto;
     align-items: center;
     gap: var(--esr-space-3);
+    min-width: 0;
     text-decoration: none;
     color: inherit;
   }
@@ -48,8 +77,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
     flex: 0 0 auto;
     border-radius: var(--esr-radius);
     background: var(--esr-brand-gradient);
@@ -62,74 +91,30 @@
   &__brand-text {
     display: flex;
     flex-direction: column;
-    line-height: 1.25;
+    min-width: 0;
+    line-height: 1.2;
   }
 
   &__name {
     font-size: 0.9375rem;
     font-weight: 600;
+    /* Sem isto a marca quebra em "esports-" / "readers" quando a barra
+       aperta, e o header deixa de ter uma linha só. */
+    white-space: nowrap;
   }
 
   &__subtitle {
-    color: var(--esr-text-muted);
-    font-size: 0.75rem;
-    font-variant-numeric: tabular-nums;
-  }
-
-  &__tools {
-    display: flex;
-    align-items: center;
-    gap: var(--esr-space-2);
-    margin-left: auto;
-  }
-
-  &__search {
-    position: relative;
-    display: flex;
-    align-items: center;
-  }
-
-  &__search-icon {
-    position: absolute;
-    left: var(--esr-space-3);
-    color: var(--esr-text-muted);
-    font-size: 0.8125rem;
-    pointer-events: none;
-  }
-
-  &__search-input {
-    width: 240px;
-    min-height: var(--esr-touch-target);
-    padding: 0 var(--esr-space-3) 0 var(--esr-space-6);
-    border: 1px solid var(--esr-border-strong);
-    border-radius: var(--esr-radius-full);
-    background: var(--esr-surface-sunken);
-    color: var(--esr-text);
-    font: inherit;
-    font-size: 0.875rem;
-
-    &::placeholder {
-      color: var(--esr-text-muted);
-    }
-  }
-
-  &__search-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--esr-space-1);
-    max-width: 12ch;
-    margin-left: calc(var(--esr-space-2) * -1 - 2px);
-    padding: var(--esr-space-1) var(--esr-space-2);
     overflow: hidden;
-    border: none;
-    border-radius: var(--esr-radius-full);
-    background: var(--esr-accent-100);
-    color: var(--esr-accent-700);
-    font: inherit;
-    font-size: 0.75rem;
-    white-space: nowrap;
+    color: var(--esr-text-muted);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+    /* Caixa alta por CSS: o nome do remote no DOM continua sendo a string
+       exata do `federation.manifest.json`, que é o que se procura num bug. */
+    text-transform: uppercase;
     text-overflow: ellipsis;
-    cursor: pointer;
+    white-space: nowrap;
   }
 
   &__icon-button {
@@ -139,20 +124,22 @@
     width: var(--esr-touch-target);
     height: var(--esr-touch-target);
     flex: 0 0 auto;
-    border: 1px solid var(--esr-border);
-    border-radius: var(--esr-radius);
-    background: var(--esr-surface);
-    color: var(--esr-text);
+    border: none;
+    border-radius: var(--esr-radius-full);
+    background: transparent;
+    color: var(--esr-text-muted);
+    font-size: 1rem;
     cursor: pointer;
 
     &:hover {
       background: var(--esr-surface-hover);
+      color: var(--esr-text);
     }
   }
 
   &__nav {
-    padding: 0 var(--esr-space-4);
-    border-top: 1px solid var(--esr-border);
+    flex: 0 1 auto;
+    min-width: 0;
   }
 
   &__nav-list {
@@ -161,8 +148,8 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    /* No mobile a barra rola na horizontal em vez de quebrar em duas linhas,
-       que empurraria o conteúdo para baixo da dobra. */
+    /* Em telas estreitas a barra rola na horizontal em vez de quebrar em
+       duas linhas, que empurraria o conteúdo para baixo da dobra. */
     overflow-x: auto;
     scrollbar-width: none;
 
@@ -174,9 +161,13 @@
   &__nav-item {
     display: inline-flex;
     align-items: center;
-    min-height: var(--esr-touch-target);
+    gap: var(--esr-space-2);
+    /* 36px, e não os 44 do alvo de toque: numa barra de 56px a pílula
+       encostaria nas duas bordas. O piso de toque volta no mobile, onde a nav
+       ganha a faixa inteira — que é onde ele importa. */
+    height: 36px;
     padding: 0 var(--esr-space-3);
-    border-bottom: 2px solid transparent;
+    border-radius: var(--esr-radius-full);
     color: var(--esr-text-muted);
     font-size: 0.75rem;
     font-weight: 600;
@@ -185,20 +176,56 @@
     text-transform: uppercase;
     white-space: nowrap;
 
+    > i {
+      font-size: 0.8125rem;
+    }
+
     &:hover {
+      background: var(--esr-surface-hover);
       color: var(--esr-text);
     }
 
+    /* Pílula preenchida, e não só cor de texto: entre seis rótulos em caixa
+       alta do mesmo peso, diferença de cor sozinha quase não se lê. */
     &--active {
-      border-bottom-color: var(--esr-accent-600);
-      color: var(--esr-accent-600);
+      background: var(--esr-accent-100);
+      color: var(--esr-accent-700);
     }
   }
 }
 
+/* Abaixo de 1024px marca + relógio + seis seções não cabem numa linha só: a
+   nav desce para a própria faixa, com a borda que no desktop não existe. */
 @media (max-width: 1023px) {
-  .l-header__search-input {
-    width: 160px;
+  .l-header {
+    /*
+     * Base no conteúdo, e não em zero, é o que **força** a quebra: com
+     * `flex-basis: 0` os dois lados não ocupam largura hipotética nenhuma, a
+     * nav de base 100% ainda "cabia" na primeira linha e não quebrava — a
+     * margem negativa abaixo então a jogava por cima da marca.
+     */
+    &__side {
+      flex: 1 1 auto;
+    }
+
+    &__nav {
+      order: 3;
+      flex: 1 0 100%;
+      /* Sangra o gutter da barra para a faixa ocupar a largura inteira, e o
+         devolve por dentro para o primeiro item não colar na borda. */
+      margin: 0 calc(var(--esr-space-4) * -1);
+      padding: 0 var(--esr-space-4);
+      border-top: 1px solid var(--esr-border);
+    }
+
+    &__nav-list {
+      min-height: var(--esr-header-nav-height);
+      align-items: center;
+    }
+
+    &__nav-item {
+      height: var(--esr-touch-target);
+    }
   }
 }
 
@@ -209,14 +236,6 @@
     }
 
     &__brand-text {
-      display: none;
-    }
-
-    &__search-input {
-      width: 120px;
-    }
-
-    &__search-badge {
       display: none;
     }
   }

@@ -7,9 +7,14 @@ import { SECTIONS } from '../../shared/configs/sections.config';
 /**
  * Barra superior fixa.
  *
- * Fixa (`position: sticky`) porque é onde vivem a troca de jogo no mobile, a
- * busca e o relógio — some do alcance no scroll e o usuário precisa voltar ao
+ * Fixa (`position: sticky`) porque é onde vivem a troca de jogo no mobile, as
+ * seções e o relógio — some do alcance no scroll e o usuário precisa voltar ao
  * topo para cada uma dessas coisas.
+ *
+ * Não há busca aqui: a busca é escopada ao jogo, e cada shell publica a sua.
+ * Um campo no host entregaria duas caixas idênticas na mesma tela, com escopos
+ * diferentes e nenhuma pista de qual é qual. `searchQuery` continua no estado
+ * global, alimentado pelo `q` da URL — só não tem mais um input do host.
  */
 @Component({
   selector: 'app-header',
@@ -24,7 +29,6 @@ export class HeaderComponent {
   readonly sections = SECTIONS;
   readonly activeGame = this._hostState.activeGame;
   readonly gameRoutePrefix = this._hostState.gameRoutePrefix;
-  readonly searchQuery = this._hostState.searchQuery;
   readonly theme = this._hostState.theme;
   readonly railOpen = this._hostState.railOpen;
 
@@ -47,17 +51,5 @@ export class HeaderComponent {
 
   toggleTheme(): void {
     this._hostState.toggleTheme();
-  }
-
-  /**
-   * A busca vai para a URL, que é a fonte da verdade — e passa pela
-   * normalização do contrato antes de chegar a qualquer shell.
-   */
-  onSearch(event: Event): void {
-    this._hostState.setSearchQuery((event.target as HTMLInputElement).value);
-  }
-
-  clearSearch(): void {
-    this._hostState.setSearchQuery('');
   }
 }

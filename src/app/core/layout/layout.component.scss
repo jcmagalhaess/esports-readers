@@ -1,43 +1,42 @@
+/*
+ * A casca ocupa a viewport inteira e **não rola**: quem rola é o outlet.
+ *
+ * É o que dispensa `position: sticky` no header e na rail. Grudar um elemento
+ * num scroll compartilhado custa z-index, offset calculado à mão e um salto
+ * no mobile quando a barra do navegador recolhe; aqui header e rail
+ * simplesmente nunca entram no fluxo de rolagem. De quebra, o shell recebe um
+ * container de rolagem próprio — um `sticky` dentro dele gruda no topo do
+ * conteúdo, que é onde o usuário espera.
+ */
 :host {
-  display: block;
-  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  /* `dvh` porque no mobile `100vh` inclui a barra do navegador e corta o
+     rodapé do conteúdo; o fallback atende quem não suporta. */
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   background: var(--esr-bg);
 }
 
 .l-main {
   display: flex;
-  align-items: flex-start;
-
-  &__content {
-    display: flex;
-    flex: 1 1 auto;
-    gap: var(--esr-space-4);
-    align-items: flex-start;
-    min-width: 0;
-    padding: var(--esr-space-4);
-  }
-
-  &__outlet {
-    flex: 1 1 auto;
-    /* `min-width: 0` impede que uma tabela larga do shell estoure o flex e
-       empurre a sidebar para fora da tela. */
-    min-width: 0;
-
-    /* O alvo do skip link recebe foco por script; o anel aqui seria ruído. */
-    &:focus {
-      outline: none;
-    }
-  }
+  /* Sem `min-height: 0` o filho que rola herda a altura do conteúdo e estoura
+     o grid em vez de criar barra de rolagem própria. */
+  min-height: 0;
+  overflow: hidden;
 }
 
-@media (max-width: 1279px) {
-  .l-main__content {
-    flex-direction: column;
-  }
-}
+.l-main__outlet {
+  flex: 1 1 auto;
+  /* `min-width: 0` impede que uma tabela larga do shell estoure o flex e
+     empurre a rail para fora da tela. */
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 
-@media (max-width: 767px) {
-  .l-main__content {
-    padding: var(--esr-space-3);
+  /* O alvo do skip link recebe foco por script; o anel aqui seria ruído. */
+  &:focus {
+    outline: none;
   }
 }

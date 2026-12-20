@@ -2,14 +2,37 @@
   display: block;
 }
 
+/* A pílula em si é vestida em `styles.scss`: o DOM interno do `mat-form-field`
+   não recebe a encapsulação deste componente, então aquelas regras precisam
+   ser globais. Aqui fica só o que é do conteúdo do gatilho. */
 .l-clock {
-  width: 150px;
+  /* Largura fixa que cabe `HH:mm:ss` + sigla + seta sem cortar. Fixa, e não
+     `auto`, porque a sigla varia de tamanho por fuso (`BRT`, `GMT-3`,
+     `GMT+5:30`) e a barra inteira se mexeria a cada troca. */
+  width: 192px;
+}
+
+/* No mobile o relógio divide a barra com a marca e o botão de tema; a sigla
+   do fuso sai e fica só a hora, que é a informação que muda. */
+@media (max-width: 767px) {
+  .l-clock {
+    width: 112px;
+  }
+
+  .timezone__abbr {
+    display: none;
+  }
 }
 
 .timezone {
   display: inline-flex;
   align-items: center;
   gap: var(--esr-space-2);
+
+  &__icon {
+    color: var(--esr-text-muted);
+    font-size: 0.75rem;
+  }
 
   &__clock {
     /* Redundante com a regra global em `time`, mantida aqui porque é o

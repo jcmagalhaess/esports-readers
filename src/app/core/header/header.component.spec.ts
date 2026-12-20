@@ -120,45 +120,44 @@ describe('HeaderComponent', () => {
     expect(menu.getAttribute('aria-expanded')).toBe('true');
   });
 
-  it('sanitiza a busca antes de ela virar estado entregue aos shells', async () => {
-    await router.navigateByUrl('/valorant/sports');
-
-    const input = el().querySelector<HTMLInputElement>('#esr-search')!;
-    input.value = '  jett‮   reyna  ';
-    input.dispatchEvent(new Event('input'));
-
-    await hostState.pendingNavigation;
-    fixture.detectChanges();
-
-    // Bidi fora, espaços colapsados — é isto que o shell recebe.
-    expect(hostState.searchQuery()).toBe('jett reyna');
-  });
-
-  it('corta uma busca gigante antes de publicá-la', async () => {
-    await router.navigateByUrl('/valorant/sports');
-
-    const input = el().querySelector<HTMLInputElement>('#esr-search')!;
-    input.value = 'a'.repeat(9000);
-    input.dispatchEvent(new Event('input'));
-
-    await hostState.pendingNavigation;
-
-    expect(hostState.searchQuery().length).toBe(128);
-  });
-
-  it('mostra o termo ativo num badge que limpa a busca', async () => {
+  it('não publica busca própria: a busca é escopada ao jogo, e é do shell', async () => {
     await router.navigateByUrl('/valorant/sports?q=jett');
     fixture.detectChanges();
 
-    const badge = el().querySelector<HTMLButtonElement>('.l-header__search-badge')!;
+    // Duas caixas de busca idênticas na mesma tela, com escopos diferentes e
+    // nenhuma pista de qual é qual — por isso o host não tem a dele.
+    expect(el().querySelector('input[type="search"]')).toBeNull();
+    // O `q` da URL segue alimentando o estado entregue ao shell.
+    expect(hostState.searchQuery()).toBe('jett');
+  });
 
-    expect(badge.textContent!.trim()).toContain('jett');
-    expect(badge.getAttribute('aria-label')).toBe('Limpar busca por jett');
+  it('mantém marca, seções e ferramentas na mesma barra', () => {
+    const bar = el().querySelector('.l-header__bar')!;
+    const filhos = Array.from(bar.children);
 
-    badge.click();
-    await hostState.pendingNavigation;
-    fixture.detectChanges();
+    // Uma linha só no desktop: a nav é irmã dos dois lados, e não uma segunda
+    // faixa do header. A ordem importa — é ela que centraliza a nav.
+    expect(filhos.map((c) => c.className.split(' ')[0])).toEqual([
+      'l-header__side',
+      'l-header__nav',
+      'l-header__side',
+    ]);
+    expect(filhos[0]!.querySelector('.l-header__brand')).toBeTruthy();
+    expect(filhos[2]!.querySelector('app-timezone-select')).toBeTruthy();
+  });
 
-    expect(hostState.searchQuery()).toBe('');
+  it('dá um ícone decorativo a cada seção', () => {
+    const itens = Array.from(el().querySelectorAll('.l-header__nav-item'));
+
+    expect(itens.length).toBe(6);
+    for (const item of itens) {
+      const icone = item.querySelector('i')!;
+
+      // Decorativo: o rótulo ao lado já nomeia a seção, e o aria-label do link
+      // já carrega a descrição longa.
+      expect(icone).withContext(`seção sem ícone: ${ item.textContent?.trim() }`).toBeTruthy();
+      expect(icone.getAttribute('aria-hidden')).toBe('true');
+      expect(icone.className).toContain('fa-');
+    }
   });
 });
