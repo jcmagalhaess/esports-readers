@@ -1,6 +1,7 @@
 <mat-form-field appearance="outline" class="l-clock" [matTooltip]="tooltip()" matTooltipPosition="below">
   <mat-select [formControl]="timezone" aria-label="Fuso horário do relógio">
     <mat-select-trigger class="timezone">
+      <i class="fa-solid fa-clock timezone__icon" aria-hidden="true"></i>
       @if (loading()) {
         <mat-spinner [diameter]="20" aria-label="Carregando horário"></mat-spinner>
       } @else {

@@ -34,9 +34,14 @@
           [attr.aria-current]="selectedGame() === game.id ? 'page' : null"
           [title]="game.label"
           (click)="select(game.id)">
-          <!-- A sigla é decorativa para quem usa leitor de tela: o nome
-               completo já está no aria-label, e ler "V A L" seria ruído. -->
-          <span class="l-rail__short" aria-hidden="true">{{ game.short }}</span>
+          <!-- Arte e sigla são decorativas para quem usa leitor de tela: o
+               nome completo já está no aria-label, e ler "V A L" seria ruído.
+               Jogo sem arte cai na sigla em vez de sumir do rail. -->
+          @if (game.icon) {
+            <img class="l-rail__icon" [src]="game.icon" alt="" aria-hidden="true" />
+          } @else {
+            <span class="l-rail__short" aria-hidden="true">{{ game.short }}</span>
+          }
           <span class="l-rail__label">{{ game.label }}</span>
         </button>
       </li>

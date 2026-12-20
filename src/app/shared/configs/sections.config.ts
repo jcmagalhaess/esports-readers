@@ -13,6 +13,14 @@ export interface Section {
   readonly id: string;
   /** Rótulo na barra. Em caixa alta por CSS, não aqui. */
   readonly label: string;
+  /**
+   * Classe do FontAwesome, sem o `fa-solid`.
+   *
+   * Puramente decorativo (`aria-hidden`): o rótulo ao lado já nomeia a seção.
+   * O ícone existe para dar âncora visual numa barra de seis pílulas quase do
+   * mesmo tamanho, onde só texto em caixa alta vira um paredão.
+   */
+  readonly icon: string;
   /** Lido por leitor de tela, onde a sigla sozinha não se explica. */
   readonly description: string;
 }
@@ -21,31 +29,37 @@ export const SECTIONS: readonly Section[] = [
   {
     id: 'schedule',
     label: 'Schedule',
+    icon: 'fa-calendar-days',
     description: 'Agenda de partidas',
   },
   {
     id: 'sports',
     label: 'Sports',
+    icon: 'fa-trophy',
     description: 'Eventos do jogo selecionado: em andamento, em breve e finalizados',
   },
   {
     id: 'live-play',
     label: 'Live Play',
+    icon: 'fa-tower-broadcast',
     description: 'Séries ao vivo',
   },
   {
     id: 'statistics',
     label: 'Statistics',
+    icon: 'fa-chart-column',
     description: 'Tabela comparativa de jogadores',
   },
   {
     id: 'ranking',
     label: 'Ranking',
+    icon: 'fa-medal',
     description: 'Ranking global de times',
   },
   {
     id: 'compare',
     label: 'Compare',
+    icon: 'fa-right-left',
     description: 'Comparador de lines entre times ou entre splits do mesmo time',
   },
 ];

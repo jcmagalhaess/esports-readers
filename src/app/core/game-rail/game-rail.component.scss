@@ -4,23 +4,46 @@
 
 .l-rail {
   /*
-   * `sticky` em fluxo normal, e não `fixed`: em fluxo a rail já nasce abaixo
-   * do header sem depender de um offset calculado à mão — era o que escondia
-   * o primeiro jogo atrás da linha de seções. O `top` passa a valer só
-   * durante o scroll, onde errar por um pixel não esconde nada.
+   * Tratamento da arte como custom property, e não como regra por tema: assim
+   * o override do escuro não disputa especificidade com o estado ativo, que
+   * precisa continuar ganhando e devolvendo a cor.
    */
-  position: sticky;
-  top: var(--esr-header-height);
-  align-self: flex-start;
+  --rail-icon-mono: grayscale(1);
+
+  /* Placa do item: segue o tema, porque é ela que integra a rail ao shell. */
+  --rail-plate: var(--esr-surface-sunken);
+  --rail-plate-hover: var(--esr-surface-hover);
+
+  /*
+   * Chip claro atrás da arte — **nos dois temas**, e é o ponto todo.
+   *
+   * A arte dos quatro jogos é heterogênea e não negociável: o R6 é um logo
+   * quase preto, o LoL é dourado claro, o CS2 é um tile opaco. Sem um fundo
+   * previsível, cada tema apaga um deles: no escuro o R6 some, no claro o LoL
+   * esmaece. Não existe fundo ótimo para os dois extremos, mas o claro é o
+   * menos ruim por uma margem grande — preto sobre branco dá 21:1, enquanto
+   * o dourado sobre um fundo escuro ou médio-cinza fica abaixo de 1.5:1.
+   */
+  --rail-chip: #f8fafc;
+
+  /*
+   * Coluna em fluxo normal, sem `sticky` e sem offset: a casca é de 100vh e
+   * quem rola é o outlet, então a rail já fica parada por construção. O
+   * `overflow-y` é o seguro para o dia em que a federação tiver mais jogos do
+   * que cabe na altura da tela.
+   */
+  position: relative;
   z-index: var(--esr-z-rail);
   display: flex;
   flex-direction: column;
   flex: 0 0 auto;
   width: var(--esr-rail-width);
-  height: calc(100vh - var(--esr-header-height));
+  height: 100%;
   padding: var(--esr-space-3) var(--esr-space-2);
-  border-right: 1px solid var(--esr-border);
-  background: var(--esr-surface);
+  overflow-y: auto;
+  /* Sem painel nem borda: a rail flutua sobre o fundo da página e são as
+     próprias pílulas dos jogos que desenham a coluna. */
+  background: transparent;
 
   &__head {
     display: none;
@@ -45,29 +68,31 @@
     padding: var(--esr-space-2) 0;
     border: 1px solid transparent;
     border-radius: var(--esr-radius);
-    background: var(--esr-surface-sunken);
+    background: var(--rail-plate);
     color: var(--esr-text-muted);
     font: inherit;
     cursor: pointer;
     transition:
       background var(--esr-duration-fast) var(--esr-ease),
+      box-shadow var(--esr-duration-fast) var(--esr-ease),
       color var(--esr-duration-fast) var(--esr-ease);
 
     &:hover {
-      background: var(--esr-surface-hover);
+      background: var(--rail-plate-hover);
       color: var(--esr-text);
     }
 
-    /* Estado ativo com gradiente da marca — e não só cor de texto, que
-       sozinha não distingue o suficiente em tela pequena. */
+    /*
+     * Ativo = anel de acento, e não gradiente da marca como antes: o
+     * gradiente era mais um fundo imprevisível debaixo da arte, e era ele que
+     * engolia o logo do R6 justamente no jogo selecionado. O anel é `inset`
+     * para não mexer na caixa e fazer os quatro itens dançarem um pixel a
+     * cada troca.
+     */
     &--active {
-      background: var(--esr-brand-gradient);
-      color: var(--esr-text-on-brand);
-
-      &:hover {
-        color: var(--esr-text-on-brand);
-        filter: brightness(1.08);
-      }
+      background: var(--esr-accent-100);
+      color: var(--esr-accent-700);
+      box-shadow: inset 0 0 0 2px var(--esr-accent-500);
     }
   }
 
@@ -75,6 +100,37 @@
     font-size: 0.8125rem;
     font-weight: 700;
     letter-spacing: 0.02em;
+  }
+
+  &__icon {
+    box-sizing: content-box;
+    width: 26px;
+    height: 26px;
+    /* O respiro faz o chip aparecer como moldura em volta da arte — inclusive
+       da do CS2, que já vem como tile opaco e encosta nas próprias bordas. */
+    padding: 3px;
+    border-radius: var(--esr-radius-sm);
+    background: var(--rail-chip);
+    /* `contain`: as artes são quadradas hoje, mas um logo retangular que
+       chegue depois deforma com `cover` e ninguém percebe na revisão. */
+    object-fit: contain;
+    /*
+     * Monocromático enquanto não é o jogo aberto. Quatro logos coloridos em
+     * coluna competem entre si e nenhum vence; assim a cor passa a significar
+     * uma coisa só — "é este o jogo que está montado".
+     *
+     * Dessaturar e não achatar: `contrast(0)` daria um vulto mais limpo nos
+     * logos de fundo transparente, mas a arte do CS2 é um tile opaco e
+     * viraria um quadrado cinza chapado. Dessaturação preserva o contraste
+     * interno dela e ainda serve aos outros três.
+     */
+    filter: var(--rail-icon-mono);
+    transition: filter var(--esr-duration-fast) var(--esr-ease);
+  }
+
+  &__item:hover &__icon,
+  &__item--active &__icon {
+    filter: none;
   }
 
   /* No desktop a sigla basta; o nome completo vive no title e no aria-label. */
@@ -87,6 +143,14 @@
   }
 }
 
+/*
+ * Só a placa do item segue o tema. `--rail-chip` fica claro de propósito nos
+ * dois — ver o comentário na declaração.
+ */
+:host-context(.dark) .l-rail {
+  --rail-plate: #1e293b; /* slate-800 */
+}
+
 /* --- Mobile: a mesma rail vira drawer ------------------------------------ */
 @media (max-width: 767px) {
   .l-rail {
@@ -97,6 +161,9 @@
     z-index: var(--esr-z-drawer);
     width: min(78vw, 300px);
     padding: var(--esr-space-3);
+    /* Como drawer ela sobrepõe o conteúdo e precisa do painel de volta — no
+       desktop a rail é transparente. */
+    background: var(--esr-surface);
     box-shadow: var(--esr-shadow-lg);
     transform: translateX(-100%);
     transition: transform var(--esr-duration) var(--esr-ease);
@@ -146,6 +213,12 @@
     &__short {
       min-width: 2.5rem;
       text-align: center;
+    }
+
+    /* Mesma caixa da sigla para que os rótulos do drawer fiquem alinhados
+       entre um jogo com arte e um sem. */
+    &__icon {
+      width: 2.5rem;
     }
 
     &__label {

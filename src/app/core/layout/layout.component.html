@@ -7,11 +7,10 @@
 <div class="l-main">
   <app-game-rail />
 
-  <div class="l-main__content">
-    <main id="conteudo" class="l-main__outlet" tabindex="-1">
-      <ng-content />
-    </main>
-
-    <app-sidebar />
-  </div>
+  <!-- Único filho ao lado da rail, e sem gutter próprio: o shell recebe 100%
+       da largura restante e decide os próprios respiros (inclusive a sidebar
+       dele, que é escopada ao jogo — o host não tem uma). -->
+  <main id="conteudo" class="l-main__outlet" tabindex="-1">
+    <ng-content />
+  </main>
 </div>

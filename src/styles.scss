@@ -112,3 +112,46 @@ time,
 .mdc-line-ripple {
   display: none;
 }
+
+/**
+ * O relógio do header é um `mat-select` vestido de pílula.
+ *
+ * Global, e não no SCSS do `timezone-select`: o DOM interno do
+ * `mat-form-field` pertence ao template do Material e não carrega o atributo
+ * de encapsulação do componente que o usa — uma regra de lá simplesmente não
+ * casaria. A moldura `outline` de 56px não cabe numa barra de 56px, e a
+ * moldura entalhada destoa do resto do shell, que é todo pílula.
+ */
+.l-clock {
+  --mat-form-field-container-height: 36px;
+  --mat-form-field-container-vertical-padding: 6px;
+
+  .mat-mdc-text-field-wrapper {
+    border-radius: var(--esr-radius-full);
+    background: var(--esr-surface-sunken);
+  }
+
+  /*
+   * O Material dá ao `infix` um `min-width` próprio (180px) que soma com o
+   * padding do wrapper e ignora o `width` do form-field. No desktop sobra
+   * espaço e não aparece; no mobile esse mínimo empurrava o relógio e o botão
+   * de tema para fora da viewport, e o `overflow: hidden` da casca os
+   * recortava — sumiam da tela sem deixar barra de rolagem.
+   */
+  .mat-mdc-form-field-infix {
+    min-width: 0;
+    width: auto;
+  }
+
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing {
+    border: none;
+  }
+
+  /* A moldura some, então o foco precisa de substituto visível — é requisito
+     de acessibilidade, não enfeite. */
+  &:focus-within .mat-mdc-text-field-wrapper {
+    box-shadow: var(--esr-focus-ring);
+  }
+}

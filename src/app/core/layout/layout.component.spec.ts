@@ -39,6 +39,19 @@ describe('LayoutComponent', () => {
     expect(el.querySelector('main#conteudo')).toBeTruthy();
   });
 
+  it('não monta sidebar do host: o outlet é o único irmão da rail', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    const main = el.querySelector('.l-main')!;
+
+    // O shell renderiza a própria sidebar, escopada ao jogo. Uma segunda,
+    // genérica, do host, duplicaria o conteúdo e comeria a largura do remote.
+    expect(el.querySelector('app-sidebar')).toBeNull();
+    expect(Array.from(main.children).map((c) => c.tagName.toLowerCase())).toEqual([
+      'app-game-rail',
+      'main',
+    ]);
+  });
+
   it('abre com um skip link apontando para o conteúdo', () => {
     const skip = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('.esr-skip-link');
 

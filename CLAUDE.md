@@ -1,8 +1,12 @@
 # esports-readers — Host (Shell)
 
 Host de uma federação de micro frontends de esports. Este repositório é **só a casca**:
-top bar, game rail lateral, sidebar de conteúdo auxiliar, seletor de fuso e roteamento.
+barra superior de uma linha (marca, seções, relógio, tema), game rail lateral e roteamento.
 Cada jogo vive em um repositório próprio e é carregado em runtime.
+
+O host **não** tem sidebar de conteúdo nem campo de busca: os dois são escopados ao jogo e
+pertencem ao shell. Ao lado da rail, o remote recebe 100% da largura restante, sem gutter do
+host — quem decide os respiros do conteúdo é o shell.
 
 - Stack: **Angular 22** + **Native Federation** (`@angular-architects/native-federation`), SCSS,
   Angular Material, Bootstrap, FontAwesome. Node **24.x** (`.nvmrc`).
@@ -34,17 +38,14 @@ configuração extra.
 | `src/app/app.routes.ts` | Rotas do host + `loadRemoteModule` por jogo + catch-all `coming-soon` |
 | `src/app/core/host-state/` | `HostStateService` — dono único do estado global e das ações do contrato |
 | `src/app/core/remote-outlet/` | Carga do remote com timeout, validação de manifesto e fallback |
-| `src/app/core/header/` | Barra fixa: marca, seções, busca, relógio, tema, botão do drawer |
+| `src/app/core/header/` | Barra fixa de uma linha: marca, seções, relógio, tema, botão do drawer |
 | `src/app/core/game-rail/` | Rail de jogos: coluna no desktop, drawer no mobile |
 | `src/app/core/clock/` | `zonedTime` — conversão de fuso, usada pelo relógio do host |
 | `src/styles/_tokens.scss` | **Contrato visual** com os remotes: custom properties `--esr-*` |
 | `src/app/shared/configs/games.config.ts` | Registro `GameId` ↔ slug ↔ sigla ↔ remote |
 | `src/app/shared/configs/sections.config.ts` | As seis seções do Host |
-| `src/app/core/layout/` | Composição: skip link, header, rail, outlet, sidebar |
-| `src/app/core/top-bar/` | Navegação auxiliar (`MENU_AUX`) prefixada pelo `routeMFESignal` |
-| `src/app/core/sidebar/` | Play Now, Weekly Ranking, Leagues |
+| `src/app/core/layout/` | Composição: skip link, header, rail, outlet |
 | `src/app/core/timezone-select/` | Fuso + relógio, default `America/Fortaleza` |
-| `src/app/shared/configs/menu.config.ts` | `MENU`, `MENU_AUX`, `routeMFESignal` |
 | `public/federation.manifest*.json` | Mapa `remoteName → remoteEntry.json` (dev / prod) |
 | `federation.config.mjs` | Pacotes compartilhados, `denseExternals`, `skip` |
 | `packages/host-contract/` | `@esr/host-contract` — tipos, token de DI e validação da fronteira |
@@ -54,8 +55,8 @@ configuração extra.
 Boa parte do que os agentes abaixo governam **ainda não existe**. Não trate as seções
 seguintes como descrição do código de hoje; trate como o contrato que está sendo construído.
 
-Existe hoje: shell visual completo (header fixo, game rail com drawer mobile, seis seções,
-busca, relógio BRT, dark mode), tokens de design, `@esr/host-contract` 1.0.0,
+Existe hoje: shell visual completo (header fixo de uma linha, game rail com drawer mobile,
+seis seções, relógio BRT, dark mode), tokens de design, `@esr/host-contract` 1.0.0,
 `HostStateService` provido em `ESR_HOST_CONTEXT`, e carga de remote com timeout, validação
 de manifesto e fallback.
 
@@ -161,7 +162,7 @@ Implementado por `HostStateService.asContext()`. Três pontos que não se leem n
 4. **`activeTab` pertence ao host.** O remote pede a troca (`setActiveTab`); quem escreve na
    URL e no estado é o host.
 5. **Degradação é do host.** Remote fora do ar, lento ou com `contractVersion` incompatível
-   não derruba o shell: o rail, a topbar e a sidebar continuam de pé e o outlet mostra
+   não derruba o shell: o rail e o header continuam de pé e o outlet mostra
    fallback. O catch-all `coming-soon` já é o piso disso.
 6. **Versões Angular travadas.** Native Federation só deduplica com versão **exata** nos dois
    lados. Subir Angular aqui exige subir nos quatro remotes no mesmo passo — senão o remote

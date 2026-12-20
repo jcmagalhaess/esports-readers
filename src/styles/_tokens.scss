@@ -80,13 +80,18 @@
   --esr-shadow-lg: 0 12px 32px rgb(15 23 42 / 16%);
 
   /*
-   * O header tem duas linhas: a barra (marca, busca, relógio) e a de seções.
-   * `--esr-header-height` é o total — usar só a altura da barra como offset
-   * escondia o primeiro jogo da rail atrás da linha de seções.
+   * No desktop o header é uma linha só: marca, seções, relógio e tema na
+   * mesma barra de 56px. Abaixo de 1024px as seções descem para uma segunda
+   * faixa e `--esr-header-height` cresce junto (ver o override adiante).
+   *
+   * O host não usa mais essa altura como offset — a casca é de 100vh e nada
+   * nela é `sticky`. O token fica porque é contrato visual: um remote que
+   * queira alinhar algo ao header precisa do número, e remover um `--esr-*`
+   * quebra os quatro.
    */
-  --esr-header-bar-height: 64px;
+  --esr-header-bar-height: 56px;
   --esr-header-nav-height: 45px; /* 44 do alvo de toque + 1 da borda */
-  --esr-header-height: calc(var(--esr-header-bar-height) + var(--esr-header-nav-height));
+  --esr-header-height: var(--esr-header-bar-height);
   --esr-rail-width: 76px;
   /* Alvo mínimo de toque. Abaixo disso o mobile fica inutilizável. */
   --esr-touch-target: 44px;
@@ -100,6 +105,16 @@
   --esr-duration-fast: 120ms;
   --esr-duration: 200ms;
   --esr-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/*
+ * Abaixo de 1024px a nav quebra para a segunda linha do header (ver
+ * `header.component.scss`), e a altura anunciada aos remotes acompanha.
+ */
+@media (max-width: 1023px) {
+  :root {
+    --esr-header-height: calc(var(--esr-header-bar-height) + var(--esr-header-nav-height));
+  }
 }
 
 /**
@@ -121,10 +136,18 @@
   --esr-text-muted: #94a3b8;
   --esr-text-inverse: #0f172a;
 
-  /* Azul 600 em fundo escuro não alcança 4.5:1; os tons claros alcançam. */
+  /*
+   * A rampa de accent é ordenada por **contraste contra o fundo atual**, não
+   * por luminosidade absoluta: azul 600 em fundo escuro não alcança 4.5:1, e
+   * os tons claros alcançam. Por isso ela inverte aqui — quem usa
+   * `--esr-accent-100` de fundo e `--esr-accent-700` de texto continua
+   * legível nos dois temas sem escrever uma regra por tema.
+   */
+  --esr-accent-100: #1e3a8a; /* blue-900 */
   --esr-accent-400: #60a5fa;
   --esr-accent-500: #93c5fd;
   --esr-accent-600: #bfdbfe;
+  --esr-accent-700: #dbeafe; /* blue-100 */
 
   --esr-live: #f87171;
   --esr-live-bg: #450a0a;
