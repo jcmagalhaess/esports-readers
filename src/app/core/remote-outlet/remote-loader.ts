@@ -3,6 +3,8 @@ import { InjectionToken, inject } from '@angular/core';
 import { Routes } from '@angular/router';
 import { describeRejection, parseRemoteManifest } from '@esr/host-contract';
 import { type GameRoute } from '../../shared/configs/games.config';
+import { type SectionAliases, sectionAliasesFor } from '../../shared/configs/remote-sections.config';
+import { SECTIONS } from '../../shared/configs/sections.config';
 import { HostStateService } from '../host-state/host-state.service';
 import { RemoteFallbackComponent, type RemoteFailure } from './remote-fallback.component';
 
@@ -50,7 +52,7 @@ export function loadGameRoutes(game: GameRoute): () => Promise<Routes> {
         return fallbackRoutes(game, 'invalid', 'o remote não expôs um array de rotas');
       }
 
-      return mod.routes;
+      return withSectionAliases(mod.routes, game);
     } catch (error) {
       const reason: RemoteFailure = error instanceof RemoteTimeoutError ? 'timeout' : 'offline';
 
@@ -99,6 +101,80 @@ async function loadManifest(
         'O jogo abre, mas o host não sabe quais seções ele implementa.'
     );
   }
+}
+
+/**
+ * Publica as rotas do remote também sob o `id` da seção do host.
+ *
+ * O Router casa `loadChildren` por caminho literal: uma aba do host que não
+ * encontra rota filha de mesmo nome não erra — ela **volta** para o catch-all
+ * da raiz e vira `coming-soon`, dando a impressão de seção não publicada
+ * mesmo com o remote no ar. Era o caso de `events`, `live-play` e
+ * `statistics` contra o `esr-valorant`, que roteia `event`, `live` e `stats`.
+ *
+ * A rota é **clonada**, não redirecionada: redirect reescreveria a URL para o
+ * caminho do remote, e aí `activeTab` deixaria de bater com uma seção do host
+ * — a pílula perderia o destaque e `setActiveTab` recusaria o id. Clonando,
+ * quem renderiza é o componente do remote e a URL continua no vocabulário do
+ * host.
+ *
+ * Os caminhos originais seguem no array: navegação interna do remote para
+ * `event/:id` continua resolvendo, e o clone `events/:id` existe para o mesmo
+ * link vindo de fora.
+ */
+export function withSectionAliases(routes: Routes, game: GameRoute): Routes {
+  const aliases = sectionAliasesFor(game.id);
+
+  // Remote que fala a língua do host sai daqui com o mesmo array que entrou.
+  if (Object.keys(aliases).length === 0) return routes;
+
+  return aliasLevel(routes, aliases);
+}
+
+/**
+ * Um nível da árvore de rotas — o nível onde a seção do host vira segmento.
+ *
+ * Desce por `children` de rota **sem segmento próprio** (`path: ''`) porque é
+ * assim que um remote embrulha as seções num layout: o `esr-valorant`
+ * publicado é `[{ path: '', component: Shell, children: [...] }]`. A seção
+ * casa com o filho, não com o embrulho, então é no filho que o alias entra.
+ * Rota com segmento real consome uma posição da URL e seus filhos já estão
+ * fundos demais para serem seção.
+ *
+ * Fica de fora o embrulho com `loadChildren`: a lista só existe depois que o
+ * Router chama a função, e reescrevê-la ali dentro custaria mais do que o
+ * caso vale. Nesse formato o alias simplesmente não se aplica — o remote
+ * precisa rotear pelo id do host.
+ */
+function aliasLevel(routes: Routes, aliases: SectionAliases): Routes {
+  const declared = new Set(routes.map((route) => route.path));
+  const aliased: Routes = [];
+
+  for (const section of SECTIONS) {
+    const target = aliases[section.id];
+
+    // Sem tradução, ou o remote já roteia pelo id do host: nada a fazer.
+    if (!target || declared.has(section.id)) continue;
+
+    for (const route of routes) {
+      const path = route.path;
+
+      if (path === undefined) continue;
+      // `event` e `event/:id`, mas não `eventual`.
+      if (path !== target && !path.startsWith(`${ target }/`)) continue;
+
+      aliased.push({ ...route, path: section.id + path.slice(target.length) });
+    }
+  }
+
+  const descended = routes.map((route) =>
+    route.path === '' && route.children
+      ? { ...route, children: aliasLevel(route.children, aliases) }
+      : route
+  );
+
+  // Na frente: são mais específicos que qualquer `**` que o remote declare.
+  return aliased.length > 0 ? [...aliased, ...descended] : descended;
 }
 
 function fallbackRoutes(game: GameRoute, reason: RemoteFailure, detail: string | null): Routes {
