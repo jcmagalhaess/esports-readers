@@ -7,6 +7,16 @@ export const routes: Routes = [
   { path: '', redirectTo: `/valorant/${ DEFAULT_SECTION.id }`, pathMatch: 'full' },
 
   /*
+   * A seção `sports` virou `events` quando a aba passou a se chamar EVENTOS.
+   * Antes das rotas de jogo porque o caminho é mais específico — link antigo
+   * e favorito chegam no lugar certo em vez de cair no `coming-soon`.
+   */
+  ...GAMES.map((game) => ({
+    path: `${ game.slug }/sports`,
+    redirectTo: `/${ game.slug }/events`,
+  })),
+
+  /*
    * Uma rota por jogo, derivada de `GAMES` em vez de escrita à mão: jogo novo
    * entra no registro e passa a rotear sozinho, sem ficar faltando aqui.
    *

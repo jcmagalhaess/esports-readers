@@ -50,7 +50,7 @@ describe('loadGameRoutes', () => {
     spyOn(console, 'error');
     spyOn(console, 'warn');
 
-    const ok = await router.navigateByUrl('/valorant/sports');
+    const ok = await router.navigateByUrl('/valorant/events');
     fixture.detectChanges();
 
     // Navegação bem-sucedida é o ponto: se `loadChildren` rejeitasse, o Router
@@ -66,7 +66,7 @@ describe('loadGameRoutes', () => {
     // `loadChildren` roda em contexto de injeção — se não rodasse, o `inject()`
     // do loader lançaria NG0203 e a rota do jogo morreria em runtime, sem que
     // nenhum teste de componente percebesse.
-    await expectAsync(router.navigateByUrl('/valorant/sports')).toBeResolved();
+    await expectAsync(router.navigateByUrl('/valorant/events')).toBeResolved();
 
     expect(TestBed.inject(HostStateService)).toBeTruthy();
   });
@@ -75,7 +75,7 @@ describe('loadGameRoutes', () => {
     spyOn(console, 'error');
     spyOn(console, 'warn');
 
-    await router.navigateByUrl('/valorant/sports');
+    await router.navigateByUrl('/valorant/events');
     const saiu = await router.navigateByUrl('/outro');
 
     // O remote caiu, o shell não: dá para sair do jogo quebrado.
@@ -87,7 +87,7 @@ describe('loadGameRoutes', () => {
     spyOn(console, 'error');
     spyOn(console, 'warn');
 
-    await router.navigateByUrl('/valorant/sports');
+    await router.navigateByUrl('/valorant/events');
     fixture.detectChanges();
 
     const botao = (fixture.nativeElement as HTMLElement).querySelector('button')!;

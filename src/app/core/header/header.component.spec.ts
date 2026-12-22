@@ -59,7 +59,7 @@ describe('HeaderComponent', () => {
 
     expect(labels).toEqual([
       'Schedule',
-      'Sports',
+      'Eventos',
       'Live Play',
       'Statistics',
       'Ranking',
@@ -68,7 +68,7 @@ describe('HeaderComponent', () => {
   });
 
   it('mostra o remote ativo no subtítulo, e não o nome do jogo', async () => {
-    await router.navigateByUrl('/valorant/sports');
+    await router.navigateByUrl('/valorant/events');
     fixture.detectChanges();
 
     // Saber qual bundle está montado é o que torna um bug reportável.
@@ -121,7 +121,7 @@ describe('HeaderComponent', () => {
   });
 
   it('não publica busca própria: a busca é escopada ao jogo, e é do shell', async () => {
-    await router.navigateByUrl('/valorant/sports?q=jett');
+    await router.navigateByUrl('/valorant/events?q=jett');
     fixture.detectChanges();
 
     // Duas caixas de busca idênticas na mesma tela, com escopos diferentes e

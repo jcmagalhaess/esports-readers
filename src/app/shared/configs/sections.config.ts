@@ -33,8 +33,8 @@ export const SECTIONS: readonly Section[] = [
     description: 'Agenda de partidas',
   },
   {
-    id: 'sports',
-    label: 'Sports',
+    id: 'events',
+    label: 'Eventos',
     icon: 'fa-trophy',
     description: 'Eventos do jogo selecionado: em andamento, em breve e finalizados',
   },

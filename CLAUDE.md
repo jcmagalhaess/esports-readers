@@ -44,6 +44,7 @@ configuração extra.
 | `src/styles/_tokens.scss` | **Contrato visual** com os remotes: custom properties `--esr-*` |
 | `src/app/shared/configs/games.config.ts` | Registro `GameId` ↔ slug ↔ sigla ↔ remote |
 | `src/app/shared/configs/sections.config.ts` | As seis seções do Host |
+| `src/app/shared/configs/remote-sections.config.ts` | Tradução `id` da seção ↔ caminho de rota no remote |
 | `src/app/core/layout/` | Composição: skip link, header, rail, outlet |
 | `src/app/core/timezone-select/` | Fuso + relógio, default `America/Fortaleza` |
 | `public/federation.manifest*.json` | Mapa `remoteName → remoteEntry.json` (dev / prod) |
@@ -63,6 +64,15 @@ de manifesto e fallback.
 Ainda **não** existe: remotes `esr-cs2` / `esr-lol` / `esr-r6` (os três caem no fallback de
 "fora do ar", o que é o comportamento certo), CSP e demais headers em `vercel.json`,
 Playwright/E2E, e o conteúdo das seções — que é de cada shell, não do Host.
+
+**Sobre o vocabulário de rota dos remotes:** o `id` da seção do Host é o segmento público
+da URL, e o remote deveria rotear por ele. O `esr-valorant` publicado não roteia — ele usa
+`event`, `live` e `stats` contra `events`, `live-play` e `statistics` do Host, dentro de um
+layout sem segmento próprio. Como rota filha que não casa não dá erro, e sim devolve a
+navegação ao catch-all, três das seis abas caíam em `coming-soon` com o remote no ar.
+`remote-sections.config.ts` + `withSectionAliases` clonam a rota do remote sob o `id` do
+Host. É compatibilidade, não contrato: quando o remote passar a rotear pelo `id`, a entrada
+sai do mapa e nada mais muda.
 
 **Sobre `./manifest`:** o contrato o declara obrigatório, mas o Host **não** recusa um
 remote que não o exponha — o `esr-valorant` publicado hoje não expõe, e precisa continuar
