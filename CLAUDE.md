@@ -185,7 +185,11 @@ Implementado por `HostStateService.asContext()`. Três pontos que não se leem n
 - Código novo usa `ChangeDetectionStrategy.OnPush`. O código existente declara `Eager`
   (o antigo `Default`); não migre em lote sem necessidade.
 - Comentário explica **porquê**, não o quê — veja `timezone-select.service.ts` como padrão.
-- Textos de UI em inglês; comentários e docs em português.
+- Textos de UI em **português** — é a língua de quem lê a tela. Identificadores
+  seguem em inglês: `id` de seção, `GameId`, slug de rota, nome de expose e tudo
+  que atravessa a fronteira da federação são endereço, não texto. `sections.config.ts`
+  é o exemplo: `label: 'Estatísticas'` com `id: 'statistics'`.
+- Comentários e docs em português.
 
 ---
 

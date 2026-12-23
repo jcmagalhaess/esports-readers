@@ -8,10 +8,20 @@
  *
  * O `id` entra na URL (`/valorant/live-play`), então precisa ser um segmento de
  * rota seguro: minúsculas, dígitos e hífen.
+ *
+ * **`id` e `label` não andam juntos de propósito.** O rótulo é português,
+ * porque é o que a pessoa lê; o `id` continua em inglês porque é endereço —
+ * entra na URL, no `manifest.tabs` do remote e no mapa de aliases de rota.
+ * Traduzir o `id` quebraria link salvo, os quatro remotes e o contrato, e não
+ * mudaria uma letra na tela.
  */
 export interface Section {
   readonly id: string;
-  /** Rótulo na barra. Em caixa alta por CSS, não aqui. */
+  /**
+   * Rótulo na barra, em português. Em caixa alta por CSS, não aqui.
+   *
+   * Livre para mudar: não atravessa a fronteira da federação nem a URL.
+   */
   readonly label: string;
   /**
    * Classe do FontAwesome, sem o `fa-solid`.
@@ -28,7 +38,7 @@ export interface Section {
 export const SECTIONS: readonly Section[] = [
   {
     id: 'schedule',
-    label: 'Schedule',
+    label: 'Agenda',
     icon: 'fa-calendar-days',
     description: 'Agenda de partidas',
   },
@@ -40,13 +50,13 @@ export const SECTIONS: readonly Section[] = [
   },
   {
     id: 'live-play',
-    label: 'Live Play',
+    label: 'Ao Vivo',
     icon: 'fa-tower-broadcast',
     description: 'Séries ao vivo',
   },
   {
     id: 'statistics',
-    label: 'Statistics',
+    label: 'Estatísticas',
     icon: 'fa-chart-column',
     description: 'Tabela comparativa de jogadores',
   },
@@ -58,7 +68,7 @@ export const SECTIONS: readonly Section[] = [
   },
   {
     id: 'compare',
-    label: 'Compare',
+    label: 'Comparar',
     icon: 'fa-right-left',
     description: 'Comparador de lines entre times ou entre splits do mesmo time',
   },
