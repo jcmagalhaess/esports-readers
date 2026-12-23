@@ -58,12 +58,12 @@ describe('HeaderComponent', () => {
     );
 
     expect(labels).toEqual([
-      'Schedule',
+      'Agenda',
       'Eventos',
-      'Live Play',
-      'Statistics',
+      'Ao Vivo',
+      'Estatísticas',
       'Ranking',
-      'Compare',
+      'Comparar',
     ]);
   });
 

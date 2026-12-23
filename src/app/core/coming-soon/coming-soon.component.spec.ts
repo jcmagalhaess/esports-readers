@@ -35,7 +35,9 @@ describe('ComingSoonComponent', () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/league-of-legends/statistics', ComingSoonComponent);
 
-    expect(component.label()).toBe('Statistics de League of Legends');
+    // O rótulo vem de `sections.config.ts`, em português; o segmento da URL
+    // continua em inglês, porque é endereço.
+    expect(component.label()).toBe('Estatísticas de League of Legends');
   });
 
   it('usa um texto genérico para rotas desconhecidas', async () => {
