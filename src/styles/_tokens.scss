@@ -91,7 +91,16 @@
    */
   --esr-header-bar-height: 56px;
   --esr-header-nav-height: 45px; /* 44 do alvo de toque + 1 da borda */
-  --esr-header-height: var(--esr-header-bar-height);
+  /*
+   * Respiro acima da primeira linha de controles.
+   *
+   * `max()` com a área segura porque o número fixo resolve o desktop e **não**
+   * resolve o celular: num aparelho com notch ou barra de status sobreposta,
+   * 8px ainda deixa o botão de menu debaixo do recorte. A área segura é zero
+   * onde não existe, então o `max()` não custa nada nos outros casos.
+   */
+  --esr-header-pad-top: max(var(--esr-space-2), env(safe-area-inset-top, 0px));
+  --esr-header-height: calc(var(--esr-header-bar-height) + var(--esr-header-pad-top));
   --esr-rail-width: 76px;
   /* Alvo mínimo de toque. Abaixo disso o mobile fica inutilizável. */
   --esr-touch-target: 44px;
@@ -113,7 +122,9 @@
  */
 @media (max-width: 1023px) {
   :root {
-    --esr-header-height: calc(var(--esr-header-bar-height) + var(--esr-header-nav-height));
+    --esr-header-height: calc(
+      var(--esr-header-bar-height) + var(--esr-header-nav-height) + var(--esr-header-pad-top)
+    );
   }
 }
 

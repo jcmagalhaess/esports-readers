@@ -12,13 +12,46 @@
   width: 192px;
 }
 
-/* No mobile o relógio divide a barra com a marca e o botão de tema; a sigla
-   do fuso sai e fica só a hora, que é a informação que muda. */
-@media (max-width: 767px) {
+/*
+ * Modo compacto: fica só a hora, que é a informação que muda.
+ *
+ * Duas faixas, pelo mesmo motivo — o relógio é o item que não encolhe e por
+ * isso é o primeiro a espremer os vizinhos:
+ *
+ * - até 767px, divide a primeira linha com a marca e o botão de tema;
+ * - de 1024 a 1279, é ele que decide se as seis seções cabem numa linha só.
+ *   Ele não reduz sozinho e, num lado com `justify-content: flex-end`,
+ *   transbordava para a esquerda por cima da nav: a folga até a última pílula
+ *   era de −96px em 1024. Os 80px que saem aqui são o que devolve a barra de
+ *   uma linha a essa faixa.
+ *
+ * A sigla volta a partir de 1280, onde sobra espaço. O fuso continua no
+ * tooltip e no `aria-label` do select nos dois modos — some o rótulo, não a
+ * informação.
+ */
+@media (max-width: 767px), (min-width: 1024px) and (max-width: 1279px) {
+  /*
+   * 132px é medido, não arredondado, e o número tem folga de propósito.
+   *
+   * O `max-content` do gatilho sem sigla e sem ícone é 111px — mas sobe para
+   * 125px quando a consulta de horário falha e entra o `*` de "hora do
+   * dispositivo". Dimensionar pelo caso bom cortaria justamente a tela que
+   * está avisando de um problema.
+   *
+   * Os 112px de antes ficavam **abaixo** do que o conteúdo pedia mesmo no
+   * caso bom, e cortavam os segundos: a pílula virava "20:59:⌄", com a seta
+   * por cima do dígito. Isso valia também no mobile, onde a regra já existia.
+   *
+   * Largura fixa (e não `auto`) continua sendo o que impede a barra de tremer
+   * a cada segundo.
+   */
   .l-clock {
-    width: 112px;
+    width: 132px;
   }
 
+  /* O ícone é redundante com o formato `HH:mm:ss`, que já se lê como hora. É
+     o primeiro a sair porque é o único elemento puramente decorativo aqui. */
+  .timezone__icon,
   .timezone__abbr {
     display: none;
   }

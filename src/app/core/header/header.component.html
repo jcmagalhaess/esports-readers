@@ -3,8 +3,8 @@
     <!-- Os dois lados são `flex: 1 1 0`: é o que deixa a nav do meio centrada
          na viewport, e não apenas no espaço que sobra depois da marca. -->
     <div class="l-header__side">
-      <!-- Só no mobile: no desktop a rail já está visível, e um botão que abre
-           o que já está aberto confunde. -->
+      <!-- Só abaixo de 1024px, onde a rail é drawer: no desktop ela já está
+           visível, e um botão que abre o que já está aberto confunde. -->
       <button
         type="button"
         class="l-header__menu"
@@ -50,7 +50,9 @@
     </nav>
 
     <div class="l-header__side l-header__side--end">
-      <app-timezone-select />
+      <!-- Classe no host do filho: é o header que decide em que largura o
+           relógio sai, porque é ele que sabe o que mais disputa a barra. -->
+      <app-timezone-select class="l-header__clock" />
 
       <button
         type="button"

@@ -11,6 +11,20 @@
 :host {
   display: grid;
   grid-template-rows: auto 1fr;
+  /*
+   * Coluna explícita `minmax(0, 1fr)`, e não o track implícito `auto`.
+   *
+   * Track `auto` tem mínimo `min-content`: se qualquer coisa lá dentro — uma
+   * tabela do remote, um carrossel — pedir mais largura do que a viewport, o
+   * track **cresce** e leva junto header, rail e outlet. Como a casca é
+   * `overflow: hidden`, isso não vira barra de rolagem: vira conteúdo cortado,
+   * que é pior, porque não há como alcançar o que sumiu.
+   *
+   * O `minmax(0, …)` tira esse piso e devolve a decisão para quem tem
+   * `overflow` próprio — o outlet, que rola. Sem isto, o `min-width: 0` do
+   * outlet não bastava: ele resolvia o nível de baixo e vazava no de cima.
+   */
+  grid-template-columns: minmax(0, 1fr);
   /* `dvh` porque no mobile `100vh` inclui a barra do navegador e corta o
      rodapé do conteúdo; o fallback atende quem não suporta. */
   height: 100vh;
@@ -24,6 +38,9 @@
   /* Sem `min-height: 0` o filho que rola herda a altura do conteúdo e estoura
      o grid em vez de criar barra de rolagem própria. */
   min-height: 0;
+  /* O par horizontal do acima, pelo mesmo motivo: item de grid tem mínimo
+     automático, e sem zerá-lo a largura do conteúdo manda na da casca. */
+  min-width: 0;
   overflow: hidden;
 }
 

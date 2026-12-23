@@ -10,6 +10,15 @@
    */
   position: relative;
   z-index: var(--esr-z-header);
+  /*
+   * Respiro acima dos controles. Fica no header, e não no `min-height` da
+   * barra, porque a barra é centrada: aumentar a altura dela empurraria o
+   * conteúdo para baixo **e** para cima na mesma medida, e o topo continuaria
+   * colado. O padding desloca só para baixo, que é o que se quer.
+   *
+   * O token carrega a área segura junto — ver `_tokens.scss`.
+   */
+  padding-top: var(--esr-header-pad-top);
   background: var(--esr-surface);
   border-bottom: 1px solid var(--esr-border);
 
@@ -41,6 +50,19 @@
     &--end {
       justify-content: flex-end;
       gap: var(--esr-space-2);
+      /*
+       * Desfaz o `min-width: 0` de cima **só deste lado**, e é o que impede a
+       * sobreposição.
+       *
+       * O relógio tem largura fixa e não cede. Com o lado encolhendo e
+       * `justify-content: flex-end`, era ele que transbordava para a
+       * esquerda, por cima da nav, levando a última pílula para debaixo de si
+       * — some um item inteiro, sem pista de que existe.
+       *
+       * O lado da marca continua cedendo: lá o excesso vira reticências no
+       * subtítulo, que é degradação legível. Aqui não havia equivalente.
+       */
+      min-width: fit-content;
     }
   }
 
@@ -194,10 +216,27 @@
   }
 }
 
-/* Abaixo de 1024px marca + relógio + seis seções não cabem numa linha só: a
-   nav desce para a própria faixa, com a borda que no desktop não existe. */
+/*
+ * Abaixo de 1024px a nav desce para a própria faixa. Mesmo corte da game rail.
+ *
+ * O limite nunca foi a nav ficar sem espaço — ela rola. Era o relógio: ele não
+ * encolhe, está num lado com `justify-content: flex-end`, e quando o lado
+ * aperta ele transborda para a esquerda, por cima da nav. Com ele inteiro, a
+ * folga até a última pílula (COMPARE) era de −96px em 1024 e ainda −8px em
+ * 1200 — a sexta seção ficava debaixo do relógio.
+ *
+ * O que destravou 1024 foi o relógio entrar em modo compacto nessa faixa (ver
+ * `timezone-select.component.scss`), não mexer na nav.
+ */
 @media (max-width: 1023px) {
   .l-header {
+    /* Daqui para baixo a rail é drawer, então o botão que a abre existe.
+       Acima ela já está visível, e um botão que abre o que já está aberto
+       confunde. */
+    &__menu {
+      display: inline-flex;
+    }
+
     /*
      * Base no conteúdo, e não em zero, é o que **força** a quebra: com
      * `flex-basis: 0` os dois lados não ocupam largura hipotética nenhuma, a
@@ -229,14 +268,41 @@
   }
 }
 
+/*
+ * Faixa de transição: uma linha, mas sem sobra.
+ *
+ * O relógio já entrou em modo compacto aqui (ver `timezone-select`); o resto
+ * do aperto sai das pílulas, que perdem 4px de respiro de cada lado. São 48px
+ * nas seis — o suficiente para a marca parar de disputar espaço com SCHEDULE
+ * e o subtítulo parar de virar "ESR-V…". O rótulo e o ícone não mudam de
+ * tamanho, então nada fica menos legível; só menos folgado.
+ */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .l-header__nav-item {
+    padding: 0 var(--esr-space-2);
+  }
+}
+
+/* Marca compacta: só o monograma. O nome e o remote ativo saem para a primeira
+   linha ficar com o essencial — menu, marca e tema. */
 @media (max-width: 767px) {
   .l-header {
-    &__menu {
-      display: inline-flex;
-    }
-
     &__brand-text {
       display: none;
     }
+  }
+}
+
+/*
+ * Relógio fora nas telas muito estreitas.
+ *
+ * Ele é o item mais largo do lado direito e o único que não é controle: sem
+ * ele, menu, marca e tema param de se espremer. A hora continua valendo para
+ * o shell — `state.now()` e `state.timezone()` seguem no contrato —, só deixa
+ * de ser desenhada aqui.
+ */
+@media (max-width: 639px) {
+  .l-header__clock {
+    display: none;
   }
 }
