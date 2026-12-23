@@ -146,6 +146,26 @@ describe('HeaderComponent', () => {
     expect(filhos[2]!.querySelector('app-timezone-select')).toBeTruthy();
   });
 
+  it('dá ao relógio o gancho que o esconde nas telas estreitas', () => {
+    const clock = el().querySelector('app-timezone-select')!;
+
+    // O corte é por CSS (`max-width: 639px`), que teste unitário não enxerga —
+    // mas a classe que ele mira, sim. Sem ela a regra vira letra morta e o
+    // relógio volta a espremer menu, marca e tema no celular, sem nada falhar.
+    expect(clock.classList.contains('l-header__clock')).toBeTrue();
+  });
+
+  it('aponta o botão de menu para a game rail', () => {
+    const menu = el().querySelector<HTMLButtonElement>('.l-header__menu')!;
+    const rail = document.createElement('div');
+
+    // `aria-controls` tem que casar com o `id` real da rail: é o que deixa o
+    // leitor de tela saltar do botão para o painel que ele abre.
+    rail.id = 'game-rail';
+
+    expect(menu.getAttribute('aria-controls')).toBe(rail.id);
+  });
+
   it('dá um ícone decorativo a cada seção', () => {
     const itens = Array.from(el().querySelectorAll('.l-header__nav-item'));
 

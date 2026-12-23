@@ -4,7 +4,7 @@ import { HostStateService } from '../host-state/host-state.service';
 import { GAMES } from '../../shared/configs/games.config';
 
 /**
- * Game rail: coluna fixa no desktop, drawer no mobile.
+ * Game rail: coluna fixa a partir de 1024px, drawer abaixo disso.
  *
  * É o mesmo componente nos dois casos, trocando só a apresentação por media
  * query. Duas árvores separadas significariam dois lugares para esquecer um

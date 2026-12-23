@@ -151,8 +151,15 @@
   --rail-plate: #1e293b; /* slate-800 */
 }
 
-/* --- Mobile: a mesma rail vira drawer ------------------------------------ */
-@media (max-width: 767px) {
+/*
+ * --- Mobile e tablet: a mesma rail vira drawer ----------------------------
+ *
+ * Mesmo corte do header (1024px), e pelo mesmo motivo: abaixo dele a barra já
+ * gastou uma segunda faixa com as seções, e uma coluna de 76px comendo largura
+ * do shell no tablet é o que faz tabela e carrossel do remote estourarem. Como
+ * drawer ela sai do fluxo e o outlet recebe a viewport inteira.
+ */
+@media (max-width: 1023px) {
   .l-rail {
     /* Sobreposto, não em fluxo: no mobile a rail é drawer e não ocupa coluna. */
     position: fixed;
